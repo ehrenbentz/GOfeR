@@ -2,6 +2,13 @@
 ## multiple-testing family) are grouped into themes. No p-value is changed
 ## and no theme is named after its most significant term.
 
+## Lowest GO level of a term that can define a theme.
+.theme_min_level <- function(s) {
+    if (!is.null(s$theme_min_level)) return(s$theme_min_level)
+    if (!is.null(s$min_level)) return(s$min_level)
+    3L
+}
+
 ## Genes annotated to each term in the whole annotation table (after
 ## propagation), for the information content of terms.
 .term_gene_counts <- function(ann) {
@@ -49,10 +56,13 @@
 ## Similarity from information content, IC(t) = -log(genes annotated to t /
 ## annotated genes): Lin = 2 IC(MICA) / (IC(a) + IC(b)), where MICA is the
 ## most informative common ancestor; Schlicker relevance = Lin x
-## (1 - p(MICA)).
-.ic_similarity <- function(idx, hier, ic, measure) {
+## (1 - p(MICA)). Only ancestors at min_level or deeper count as common
+## ancestors, so two terms that share only broader terms have similarity 0.
+.ic_similarity <- function(idx, hier, ic, measure, min_level = 0) {
     anc_t <- methods::as(Matrix::t(hier$ancestors[idx, , drop = FALSE]), "CsparseMatrix")
-    mica <- .mica_ic(anc_t@p, anc_t@i, ic)
+    ic_common <- ic
+    if (min_level > 0) ic_common[hier$level < min_level] <- 0
+    mica <- .mica_ic(anc_t@p, anc_t@i, ic_common)
     denom <- outer(ic[idx], ic[idx], "+")
     sim <- ifelse(denom > 0, 2 * mica / denom, 0)
     if (measure == "rel") sim <- sim * (1 - exp(-mica))
@@ -66,13 +76,25 @@
 
 ## Themes of one family by semantic clustering (wang, ic): complete linkage
 ## on 1 - similarity, cut so that every pair in a theme reaches the
-## similarity threshold. A theme is described by the most specific common
-## ancestor of its members (fewest descendants; ties by GO ID) and by its
-## medoid (member with the highest mean similarity to the others).
+## similarity threshold. Two terms without a common ancestor at
+## theme_min_level or deeper have similarity 0 and are never grouped. A
+## theme is named after the most specific ancestor at that level or deeper
+## shared by all its members (fewest descendants; ties by GO ID), or after
+## its medoid (member with the highest mean similarity to the others) when
+## the members share none.
 .cluster_themes <- function(sig, method, ont, n_desc, gene_sets, ic, s) {
     obo <- ont$obo; hier <- ont$hier
     idx <- match(sig$term_id, obo$current)
-    sim <- if (method == "wang") .wang_similarity(idx, hier) else .ic_similarity(idx, hier, ic, s$ic_measure)
+    min_level <- .theme_min_level(s)
+    allowed <- hier$level >= min_level
+    if (method == "wang") {
+        sim <- .wang_similarity(idx, hier)
+        anc_ok <- hier$ancestors[idx, allowed, drop = FALSE]
+        sim[as.matrix(Matrix::tcrossprod(anc_ok)) == 0] <- 0
+        diag(sim) <- 1
+    } else {
+        sim <- .ic_similarity(idx, hier, ic, s$ic_measure, min_level)
+    }
     n <- length(idx)
     cl <- if (n == 1) 1L else stats::cutree(stats::hclust(stats::as.dist(1 - sim), method = "complete"),
                                              h = 1 - s$similarity_threshold)
@@ -80,18 +102,19 @@
     rows <- list(); mem <- list()
     for (g in sort(unique(cl))) {
         m <- which(cl == g)
-        common <- which(Matrix::colSums(anc[m, , drop = FALSE]) == length(m))
-        common <- common[order(n_desc[common], obo$current[common])][1]
         mean_sim <- if (length(m) > 1) (rowSums(sim[m, m, drop = FALSE]) - 1) / (length(m) - 1) else 1
         med <- m[order(-mean_sim, sig$term_id[m])][1]
+        common <- which(Matrix::colSums(anc[m, , drop = FALSE]) == length(m) & allowed)
+        named_by <- if (length(common)) "common_ancestor" else "medoid"
+        term <- if (length(common)) common[order(n_desc[common], obo$current[common])][1] else idx[med]
         rows[[g]] <- data.frame(
-            theme_name = unname(obo$term_name[obo$current[common]]),
+            theme_name = unname(obo$term_name[obo$current[term]]),
             n_terms = length(m),
             n_genes = .union_genes(sig$term_id[m], gene_sets),
             min_fdr = min(sig$fdr[m]),
-            common_ancestor_id = obo$current[common],
-            common_ancestor_level = unname(hier$level[common]),
-            broad = unname(hier$level[common]) <= 1,
+            theme_term_id = obo$current[term],
+            theme_term_level = unname(hier$level[term]),
+            named_by = named_by,
             medoid_id = sig$term_id[med],
             medoid_name = sig$term_name[med])
         mem[[g]] <- data.frame(cluster = g, term_id = sig$term_id[m], term_name = sig$term_name[m],
@@ -100,15 +123,15 @@
     }
     themes <- do.call(rbind, rows)
     themes$cluster <- sort(unique(cl))
-    themes <- themes[order(-themes$n_terms, -themes$n_genes, themes$common_ancestor_id), , drop = FALSE]
+    themes <- themes[order(-themes$n_terms, -themes$n_genes, themes$theme_term_id), , drop = FALSE]
     themes$theme_id <- sprintf("T%03d", seq_len(nrow(themes)))
     members <- do.call(rbind, mem)
     members$theme_id <- themes$theme_id[match(members$cluster, themes$cluster)]
     members$theme_name <- themes$theme_name[match(members$cluster, themes$cluster)]
     members <- members[order(members$theme_id, members$fdr, members$term_id),
                        c("theme_id", "theme_name", "term_id", "term_name", "n_genes", "fdr", "similarity_to_medoid")]
-    themes <- themes[, c("theme_id", "theme_name", "n_terms", "n_genes", "min_fdr", "common_ancestor_id",
-                         "common_ancestor_level", "broad", "medoid_id", "medoid_name")]
+    themes <- themes[, c("theme_id", "theme_name", "n_terms", "n_genes", "min_fdr", "theme_term_id",
+                         "theme_term_level", "named_by", "medoid_id", "medoid_name")]
     rownames(themes) <- NULL; rownames(members) <- NULL
     list(themes = themes, members = members)
 }
@@ -198,7 +221,8 @@
         }
     }
     .log("Term reduction (", paste(s$reduce_methods, collapse = ", "), "): ", n_fam,
-         " result tables with significant terms")
+         " result tables with significant terms",
+         if (any(s$reduce_methods %in% c("wang", "ic"))) paste0("; themes defined at GO level ", .theme_min_level(s), " or deeper"))
     x@info$themes <- themes
     x
 }
@@ -207,8 +231,7 @@
 ## like run options and merged into the settings of the result.
 .update_settings <- function(x, args) {
     s <- x@settings
-    unknown <- setdiff(names(args), .option_keys())
-    if (length(unknown)) stop("Unknown option(s): ", paste(unknown, collapse = ", "), call. = FALSE)
+    .check_option_names(names(args))
     for (key in names(args)) s[key] <- list(.coerce_option(key, args[[key]], "function argument"))
     x@settings <- s
     x
@@ -240,16 +263,21 @@
 #' }
 #' For wang and ic, terms are clustered by complete linkage, so every pair
 #' of terms in a theme has a similarity of at least
-#' \code{similarity_threshold}. A theme is named by the most specific
-#' common ancestor of its members; \code{broad} marks themes whose common
-#' ancestor is the root or one of its children. The medoid is the member
-#' most similar to the other members.
+#' \code{similarity_threshold}. Broad terms do not define themes: two terms
+#' are grouped only if they share an ancestor at GO level
+#' \code{theme_min_level} or deeper (default: \code{min_level}, or 3 when
+#' \code{min_level} is not set), and a theme is named after the most
+#' specific such ancestor shared by all its members (\code{theme_term_id};
+#' \code{named_by} is \code{common_ancestor}). When the members share
+#' none, the theme is named after its medoid, the member most similar to
+#' the other members (\code{named_by} is \code{medoid}).
 #'
 #' @param x A \code{GOFERResult}.
 #' @param reduce_methods One or more of \code{"wang"}, \code{"ic"},
 #'   \code{"slim"}.
 #' @param ... Further options (\code{similarity_threshold},
-#'   \code{ic_measure}, \code{slim_subset}, \code{report_fdr}).
+#'   \code{theme_min_level}, \code{ic_measure}, \code{slim_subset},
+#'   \code{report_fdr}).
 #' @return The \code{GOFERResult} with themes added; see
 #'   \code{\link{themes}}. Theme and member tables are written to the
 #'   \code{THEMES} folder of the output directory.
@@ -287,8 +315,12 @@ reduce_terms <- function(x, reduce_methods = c("wang", "ic", "slim"), ...) {
 #'   followed by the reduction method, for example
 #'   \code{"F_VNO", "mwu", "up", "wang"}. No arguments: the names of all
 #'   theme tables.
+#' @param method For \code{all_themes()}: the reduction method. Default:
+#'   the first method of the run.
 #' @return \code{themes()}: one row per theme. \code{theme_members()}: one
-#'   row per significant term with its theme.
+#'   row per significant term with its theme. \code{all_themes()}: the
+#'   themes of every result table in one data frame, with the parts of the
+#'   table name as leading columns (no rows when there are no themes).
 #' @examples
 #' ext <- system.file("extdata", package = "GOFER")
 #' res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
@@ -303,3 +335,21 @@ themes <- function(x, ...) .theme_table(x, c(...), "themes")
 #' @rdname themes
 #' @export
 theme_members <- function(x, ...) .theme_table(x, c(...), "members")
+
+#' @rdname themes
+#' @export
+all_themes <- function(x, method = NULL) {
+    th <- x@info$themes
+    if (!length(th)) return(data.frame())
+    method <- .theme_method(x, method)
+    keys <- names(th)[sub("^.*\\|", "", names(th)) == method]
+    out <- lapply(keys, function(k) {
+        t <- th[[k]]$themes
+        if (is.null(t) || !nrow(t)) return(NULL)
+        cbind(.key_columns(rep(sub("\\|[^|]*$", "", k), nrow(t)), x@info$mode), reduction = method, t)
+    })
+    out <- do.call(rbind, out)
+    if (is.null(out)) return(data.frame())
+    rownames(out) <- NULL
+    out
+}

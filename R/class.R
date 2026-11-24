@@ -25,8 +25,13 @@ methods::setMethod("show", "GOFERResult", function(object) {
     cat("  GO release:", object@info$go_version, " namespace:", object@settings$namespace, "\n")
     cat("  Result tables:", length(object@results), "\n")
     cat("  Output directory:", object@info$output_dir, "\n")
-    cat("  Significant at FDR <=", object@settings$report_fdr, "(first rows of summary(x)):\n")
+    cat("  Significant terms at FDR <= ", object@settings$report_fdr, ": ",
+        sum(object@summary$n_significant), " in ",
+        sum(object@summary$n_significant > 0), " of ", nrow(object@summary), " result tables\n", sep = "")
+    cat("  First rows of summary(x):\n")
     print(utils::head(object@summary, 10), row.names = FALSE)
+    cat("  Accessors: results(), summary(), significant_terms(), themes(), all_themes(), category_genes(),",
+        if (identical(object@info$mode, "modules")) "recurrence()," else NULL, "settings()\n")
     invisible(object)
 })
 
@@ -42,7 +47,12 @@ methods::setMethod("show", "GOFERResult", function(object) {
 #'   method). Fewer parts return all matching tables combined, with a
 #'   \code{family} column. No parts: the names of all tables.
 #' @param table For \code{recurrence()}: the network; NULL lists networks.
+#' @param fdr For \code{significant_terms()}: significance cutoff. Default:
+#'   \code{report_fdr} of the run.
 #' @return A data frame, or the names of the available tables.
+#'   \code{significant_terms()}: the significant terms of every result
+#'   table in one data frame, with the parts of the table name as leading
+#'   columns (no rows when nothing is significant).
 #' @examples
 #' ext <- system.file("extdata", package = "GOFER")
 #' res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
@@ -70,6 +80,32 @@ results <- function(x, ...) {
     cols <- unique(unlist(lapply(out, names)))
     out <- lapply(out, function(df) { df[setdiff(cols, names(df))] <- NA; df[cols] })
     do.call(rbind, out)
+}
+
+## Parts of result table names as columns.
+.key_columns <- function(keys, mode) {
+    parts <- do.call(rbind, strsplit(keys, "|", fixed = TRUE))
+    if (is.null(parts)) parts <- matrix(character(0), 0, 3)
+    out <- as.data.frame(parts, stringsAsFactors = FALSE)
+    names(out) <- (if (mode == "scores") c("table", "method", "direction") else c("network", "module", "method"))[seq_len(ncol(out))]
+    out
+}
+
+#' @rdname GOFERResult-accessors
+#' @export
+significant_terms <- function(x, fdr = NULL) {
+    if (is.null(fdr)) fdr <- x@settings$report_fdr
+    shown <- c("term_id", "term_name", "level", "n_genes", "multifunctionality", "p_value", "fdr")
+    out <- lapply(names(x@results), function(k) {
+        df <- x@results[[k]]
+        df <- df[!is.na(df$fdr) & df$fdr <= fdr, intersect(shown, names(df)), drop = FALSE]
+        if (!nrow(df)) return(NULL)
+        cbind(.key_columns(rep(k, nrow(df)), x@info$mode), df)
+    })
+    out <- do.call(rbind, out)
+    if (is.null(out)) return(data.frame())
+    rownames(out) <- NULL
+    out
 }
 
 #' @rdname GOFERResult-accessors

@@ -14,6 +14,7 @@ plot_dots(
   fdr = NULL,
   file = NULL,
   dpi = NULL,
+  title = NULL,
   colors = list()
 )
 
@@ -24,6 +25,7 @@ plot_dendrogram(
   fdr = NULL,
   file = NULL,
   dpi = NULL,
+  title = NULL,
   colors = list()
 )
 
@@ -34,6 +36,7 @@ plot_go_graph(
   fdr = NULL,
   file = NULL,
   dpi = NULL,
+  title = NULL,
   edge_labels = NULL,
   term_ids = NULL,
   colors = list()
@@ -55,6 +58,9 @@ plot_go_graph(
 \item{file}{PNG file to write. NULL: draw on the current device.}
 
 \item{dpi}{Resolution of the PNG file.}
+
+\item{title}{Figure title. NULL: a title naming the result tables shown,
+the namespace and the FDR cutoff. FALSE: no title.}
 
 \item{colors}{Named list of colour options for this figure only, for
 example \code{list(color_up = "darkorange", dots_colors = "inferno")};
@@ -85,9 +91,11 @@ Invisibly, the ggplot object (\code{plot_dots}), the clustering
   \item{plot_go_graph}{The most significant terms with all their
     ancestors as a rooted GO graph (layout by Graphviz, package
     Rgraphviz). Each box shows the GO ID, the term name and, for
-    significant terms, the FDR; fill colour shows direction and
-    significance. Solid grey lines are is_a relations, dashed blue lines
-    part_of relations; the relation can be printed on each line.}
+    significant terms, the FDR. Every significant term in the graph is
+    filled (colour shows direction and significance); the top terms
+    that define the graph have a heavy border. Solid grey lines are
+    is_a relations, dashed blue lines part_of relations; the relation
+    can be printed on each line.}
 }
 The same figures are written during a run when the option \code{plots}
 is set.

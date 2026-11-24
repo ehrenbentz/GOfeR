@@ -9,7 +9,7 @@
     } else if (is.character(kme)) {
         missing <- kme[!file.exists(kme)]
         if (length(missing)) stop("kME file(s) not found: ", paste(missing, collapse = ", "), call. = FALSE)
-        kme <- stats::setNames(as.list(kme), tools::file_path_sans_ext(basename(kme)))
+        kme <- stats::setNames(as.list(unname(kme)), .file_labels(kme))
     } else if (is.data.frame(kme)) {
         kme <- list(modules = kme)
     }
@@ -42,7 +42,10 @@
 #' @param annotations Gene-to-GO annotations (see \code{\link{enrich_scores}}).
 #' @param ... Options as \code{key = value}; see \code{\link{write_config}}.
 #' @param config Optional configuration file.
-#' @return A \code{GOFERResult} object.
+#' @return A \code{GOFERResult} object. Result tables have the columns
+#'   described in \code{\link{enrich_scores}}, with \code{module} and
+#'   \code{module_members} added; \code{summary()} has one row per module
+#'   and method.
 #' @examples
 #' ext <- system.file("extdata", package = "GOFER")
 #' res <- enrich_modules(file.path(ext, "example_kme.tsv"),
@@ -59,7 +62,7 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
     ann <- .cached_annotations(annotations, run)
     tables <- .collect_kme_tables(kme)
     meths <- s$module_methods
-    results <- list(); pr_families <- list(); designs <- list(); module_info <- list()
+    results <- list(); pr_families <- list(); designs <- list(); module_info <- list(); mf_cor <- list()
 
     for (net in names(tables)) {
         tab <- tables[[net]]
@@ -89,6 +92,7 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
                 df$odds_ratio <- fr$odds_ratio
                 df$p_value <- fr$pval
                 results[[paste0(key0, "|fisher")]] <- .finish_family(df, d, s)
+                mf_cor[[paste0(key0, "|fisher")]] <- .mf_correlation(member, d$gene_mf)
             }
             for (mm in intersect(c("signed_kme_mwu", "unsigned_kme_mwu"), meths)) {
                 v <- if (mm == "signed_kme_mwu") k else abs(k)
@@ -97,9 +101,11 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
                 df$delta_rank <- res$delta_rank
                 df$p_value <- res$greater
                 results[[paste0(key0, "|", mm)]] <- .finish_family(df, d, s)
+                mf_cor[[paste0(key0, "|", mm)]] <- .mf_correlation(v, d$gene_mf)
             }
             for (pm in intersect(c("signed_kme_pr", "unsigned_kme_pr"), meths)) {
                 v <- if (pm == "signed_kme_pr") k else abs(k)
+                mf_cor[[paste0(key0, "|", pm)]] <- .mf_correlation(v, d$gene_mf)
                 pr_families[[paste0(key0, "|", pm)]] <- list(
                     ap = .average_precision(d$membership, v), sizes = d$sizes,
                     n_universe = d$n_universe, base = mbase, network = net)
@@ -121,6 +127,9 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
         }
     }
 
+    key_parts <- do.call(rbind, strsplit(names(results), "|", fixed = TRUE))
+    results <- results[order(match(key_parts[, 1], names(tables)), match(key_parts[, 3], meths))]
+
     summary_rows <- list(); sig_terms <- list()
     for (key in names(results)) {
         parts <- strsplit(key, "|", fixed = TRUE)[[1]]
@@ -133,7 +142,8 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
         summary_rows[[key]] <- data.frame(network = net, module = m,
                                           module_members = module_info[[paste0(net, "|", m)]]$members,
                                           method = meth, n_tests = nrow(df), n_universe = .first(df$n_universe),
-                                          n_significant = sum(sig), fdr_cutoff = s$report_fdr)
+                                          n_significant = sum(sig), fdr_cutoff = s$report_fdr,
+                                          mf_correlation = .first(mf_cor[[key]]))
         sig_terms[[net]] <- union(sig_terms[[net]], df$term_id[sig])
     }
     summary <- do.call(rbind, unname(summary_rows))
@@ -179,7 +189,9 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
         if (nrow(tg)) term_genes[[net]] <- data.frame(table = net, tg)
     }
     gene_lists <- do.call(rbind, unname(term_genes))
-    .log("Done: ", length(module_info), " modules in ", length(tables), " network(s)")
+    .log("Done: ", length(module_info), " modules in ", length(tables), " network(s); ",
+         sum(summary$n_significant), " significant terms at FDR <= ", s$report_fdr, " in ",
+         sum(summary$n_significant > 0), " of ", nrow(summary), " result tables")
 
     res <- methods::new("GOFERResult", results = results, summary = summary,
                  category_genes = if (is.null(gene_lists)) data.frame() else gene_lists,

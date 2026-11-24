@@ -3,6 +3,7 @@
 \name{GOFERResult-accessors}
 \alias{GOFERResult-accessors}
 \alias{results}
+\alias{significant_terms}
 \alias{summary,GOFERResult-method}
 \alias{category_genes}
 \alias{settings}
@@ -10,6 +11,8 @@
 \title{Accessors for GOFERResult objects}
 \usage{
 results(x, ...)
+
+significant_terms(x, fdr = NULL)
 
 \S4method{summary}{GOFERResult}(object, ...)
 
@@ -27,10 +30,16 @@ recurrence(x, table = NULL)
 method). Fewer parts return all matching tables combined, with a
 \code{family} column. No parts: the names of all tables.}
 
+\item{fdr}{For \code{significant_terms()}: significance cutoff. Default:
+\code{report_fdr} of the run.}
+
 \item{table}{For \code{recurrence()}: the network; NULL lists networks.}
 }
 \value{
 A data frame, or the names of the available tables.
+  \code{significant_terms()}: the significant terms of every result
+  table in one data frame, with the parts of the table name as leading
+  columns (no rows when nothing is significant).
 }
 \description{
 Every result table is one multiple-testing family. Score runs: one table

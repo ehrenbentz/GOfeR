@@ -16,7 +16,8 @@
         text <- trimws(sub("^[^=]*=", "", line))
         key  <- gsub("-", "_", key, fixed = TRUE)
         if (!key %in% keys)
-            stop("Config file '", path, "', line ", n, ": unknown option '", key, "'", call. = FALSE)
+            tryCatch(.check_option_names(key), error = function(e)
+                stop("Config file '", path, "', line ", n, ": ", conditionMessage(e), call. = FALSE))
         if (key %in% names(values))
             stop("Config file '", path, "', line ", n, ": option '", key, "' is given twice", call. = FALSE)
         values[key] <- list(.coerce_option(key, text, paste0("config file line ", n)))
@@ -25,25 +26,40 @@
 }
 
 ## Defaults < config file < arguments of the call. Returns the settings and
-## where each value came from.
+## where each value came from. A config file line that repeats the default
+## leaves the origin at "default".
 .resolve_settings <- function(call_args, config) {
     settings <- .default_settings()
     origin <- stats::setNames(rep("default", length(settings)), names(settings))
     if (!is.null(config)) {
         cfg <- .read_config(config)
         for (key in names(cfg)) {
+            if (identical(.format_value(cfg[[key]]), .format_value(settings[[key]]))) next
             settings[key] <- list(cfg[[key]])
-            origin[key] <- "config file"
+            origin[key] <- paste0("config file '", basename(config), "'")
         }
     }
-    unknown <- setdiff(names(call_args), names(settings))
-    if (length(unknown) > 0)
-        stop("Unknown option(s): ", paste(unknown, collapse = ", "), call. = FALSE)
+    if (length(call_args) && (is.null(names(call_args)) || any(!nzchar(names(call_args)))))
+        stop("Options must be given as name = value, for example methods = \"mwu,fisher\"", call. = FALSE)
+    .check_option_names(names(call_args))
     for (key in names(call_args)) {
         settings[key] <- list(.coerce_option(key, call_args[[key]], "function argument"))
         origin[key] <- "function argument"
     }
     list(settings = settings, origin = origin)
+}
+
+## Stops on names that are not options, with the closest option names.
+.check_option_names <- function(given) {
+    keys <- .option_keys()
+    unknown <- setdiff(given, keys)
+    if (!length(unknown)) return(invisible(NULL))
+    hints <- vapply(unknown, function(u) {
+        near <- keys[utils::adist(u, keys, ignore.case = TRUE)[1, ] <= max(2, nchar(u) %/% 3)]
+        if (length(near)) paste0(u, " (did you mean ", paste(near, collapse = " or "), "?)") else u
+    }, character(1))
+    stop("Unknown option(s): ", paste(hints, collapse = ", "),
+         ". write_config() lists all options.", call. = FALSE)
 }
 
 .wrap_comment <- function(text) {

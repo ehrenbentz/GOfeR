@@ -31,6 +31,46 @@ for example DESeq2 results. Every option has a default; a config file
 as arguments override the config file. All result tables, the settings of
 the run and a log are written to \code{output_dir}.
 }
+\section{Result tables}{
+
+One table per score table, method and direction, each its own
+multiple-testing family (Benjamini-Hochberg \code{fdr}). Shared columns:
+\code{term_id}, \code{term_name}, \code{level} (longest path from the
+root), \code{n_genes} (universe genes in the term),
+\code{multifunctionality}, \code{p_value}, \code{fdr} and
+\code{n_universe}. Method columns: \code{delta_rank} (mwu; mean rank of
+the term's genes minus mean rank of the other genes),
+\code{n_sig_genes}, \code{enrichment_ratio}, \code{odds_ratio} and
+\code{n_sig_universe} (fisher), \code{average_precision},
+\code{null_exceedances}, \code{null_resamples} and
+\code{p_value_method} (pr).
+}
+
+\section{Fisher's exact test}{
+
+The significant set is the genes with \code{fisher_column} (default
+\code{padj}) at or below \code{threshold}. Genes without a value in that
+column are not part of the Fisher universe, so with \code{padj} the
+genes removed by DESeq2 independent filtering are left out and the
+Fisher universe can be smaller than the universe of mwu and pr.
+\code{fisher_column = "pvalue"} thresholds raw p-values.
+}
+
+\section{Multifunctionality}{
+
+Genes annotated to many terms can produce enrichment of many terms
+whatever the experiment (Gillis and Pavlidis 2011). Each universe gene
+gets a multifunctionality score, the sum over its tested terms of
+1 / (genes in the term x genes outside it), ranked and scaled to (0, 1].
+The column \code{multifunctionality} of a result table is the mean of
+that rank over the genes of the term (about 0.5 for a random gene set).
+The column \code{mf_correlation} of \code{summary()} is the Spearman
+correlation between the gene scores of the test and gene
+multifunctionality; values far from 0 mean that the ranking itself
+favours multifunctional genes. Both are diagnostics; no p-value is
+adjusted.
+}
+
 \examples{
 ext <- system.file("extdata", package = "GOFER")
 res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),

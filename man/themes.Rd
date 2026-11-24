@@ -3,11 +3,14 @@
 \name{themes}
 \alias{themes}
 \alias{theme_members}
+\alias{all_themes}
 \title{Themes of a GOFERResult}
 \usage{
 themes(x, ...)
 
 theme_members(x, ...)
+
+all_themes(x, method = NULL)
 }
 \arguments{
 \item{x}{A \code{GOFERResult} with themes (see \code{\link{reduce_terms}}).}
@@ -16,10 +19,15 @@ theme_members(x, ...)
 followed by the reduction method, for example
 \code{"F_VNO", "mwu", "up", "wang"}. No arguments: the names of all
 theme tables.}
+
+\item{method}{For \code{all_themes()}: the reduction method. Default:
+the first method of the run.}
 }
 \value{
 \code{themes()}: one row per theme. \code{theme_members()}: one
-  row per significant term with its theme.
+  row per significant term with its theme. \code{all_themes()}: the
+  themes of every result table in one data frame, with the parts of the
+  table name as leading columns (no rows when there are no themes).
 }
 \description{
 Themes of a GOFERResult

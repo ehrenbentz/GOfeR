@@ -46,12 +46,41 @@
         design <- .merge_redundant(design, s$cluster_cut_height)
     }
     design$sizes <- as.integer(Matrix::rowSums(design$membership))
+    design$gene_mf <- .gene_multifunctionality(design$membership)
     if (length(design$term_ids) == 0)
         .log(label, ": no GO category passes the filters (category sizes ", s$min_genes, " to ",
              max_size, " genes in a universe of ", n_annot, "); no tests")
     .log(label, ": universe ", design$n_universe, " genes (", n_scored, " scored, ",
          n_annot, " annotated); ", length(design$term_ids), " categories")
     design
+}
+
+## Gene multifunctionality (Gillis and Pavlidis 2011): for every universe
+## gene, the sum over its tested categories of 1 / (genes in the category x
+## genes outside it), returned as a rank scaled to (0, 1]. Genes in many
+## small categories rank highest; genes in no tested category share the
+## lowest rank.
+.gene_multifunctionality <- function(memb) {
+    N <- ncol(memb)
+    if (!nrow(memb) || N < 2) return(rep(0, N))
+    n1 <- Matrix::rowSums(memb)
+    w <- 1 / (n1 * (N - n1))
+    w[!is.finite(w)] <- 0
+    rank(as.vector(Matrix::crossprod(memb, w))) / N
+}
+
+## Multifunctionality of a category: mean multifunctionality rank of its
+## genes (about 0.5 for a random gene set).
+.term_multifunctionality <- function(design) {
+    if (!length(design$term_ids)) return(numeric(0))
+    as.vector(design$membership %*% design$gene_mf) / design$sizes
+}
+
+## Spearman correlation between the gene scores of a test and gene
+## multifunctionality.
+.mf_correlation <- function(values, gene_mf) {
+    if (length(values) < 3 || length(unique(values)) < 2 || length(unique(gene_mf)) < 2) return(NA_real_)
+    stats::cor(as.numeric(values), gene_mf, method = "spearman")
 }
 
 ## Categories that share most of their genes are merged by complete linkage

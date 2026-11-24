@@ -11,8 +11,11 @@ test_that("config file values are read and arguments take precedence", {
     expect_equal(r$settings$min_genes, 9L)
     expect_equal(r$settings$methods, c("mwu", "fisher"))
     expect_true(r$settings$retain_go_obo)
-    expect_equal(r$origin[["methods"]], "config file")
+    expect_equal(r$origin[["methods"]], paste0("config file '", basename(f), "'"))
     expect_equal(r$origin[["min_genes"]], "function argument")
+    expect_equal(r$origin[["max_level"]], "default")
+    write_config(f)
+    expect_true(all(GOFER:::.resolve_settings(list(), f)$origin == "default"))
     expect_error(GOFER:::.resolve_settings(list(min_gene = 3), NULL), "Unknown option")
     expect_error(GOFER:::.resolve_settings(list(namespace = "XX"), NULL), "not one of")
 })
@@ -110,4 +113,70 @@ test_that("pr_seed NULL follows set.seed() and the seed is recorded", {
     expect_equal(results(a, "example_deseq2", "pr"), results(b, "example_deseq2", "pr"))
     expect_true(any(grepl(paste0("^pr_seed +=  *", settings(a)$pr_seed, "$"),
                           readLines(file.path(tempdir(), "test_seed", "settings.txt")))))
+})
+
+test_that("fisher thresholds adjusted p-values by default and raw p-values on request", {
+    tab <- GOFER:::.read_score_file(file.path(ext, "example_deseq2.tsv"))
+    run <- function(dir, ...) enrich_scores(tab, ann, go_file = go, retain_go_obo = TRUE, cpus = 1,
+                                            methods = "fisher", reduce_methods = NULL,
+                                            output_dir = file.path(tempdir(), dir), ...)
+    adj <- results(run("test_fisher_padj"), "scores", "fisher", "enriched")
+    raw <- results(run("test_fisher_raw", fisher_column = "pvalue"), "scores", "fisher", "enriched")
+    expect_gte(raw$n_universe[1], adj$n_universe[1])
+    expect_gt(raw$n_sig_universe[1], adj$n_sig_universe[1])
+    swapped <- tab
+    swapped$padj <- swapped$pvalue
+    expect_equal(results(run("test_fisher_swapped"), "scores", "fisher", "enriched"), adj)
+    expect_equal(results(enrich_scores(swapped, ann, go_file = go, retain_go_obo = TRUE, cpus = 1,
+                                       methods = "fisher", reduce_methods = NULL,
+                                       output_dir = file.path(tempdir(), "test_fisher_swapped2")),
+                         "scores", "fisher", "enriched"), raw)
+    expect_error(run("test_fisher_missing", fisher_column = "nope"), "fisher_column")
+})
+
+test_that("summary rows are grouped by table and report multifunctionality", {
+    tab <- GOFER:::.read_score_file(file.path(ext, "example_deseq2.tsv"))
+    res <- enrich_scores(list(a = tab, b = tab), ann, go_file = go, retain_go_obo = TRUE, cpus = 1,
+                         methods = "mwu,fisher,pr", pr_resamples = 2000, pr_max_resamples = 2000, pr_tail_size = 50,
+                         reduce_methods = NULL, output_dir = file.path(tempdir(), "test_summary_order"))
+    s <- summary(res)
+    expect_equal(s$table, rep(c("a", "b"), each = 5))
+    expect_equal(s$method[1:5], c("mwu", "mwu", "fisher", "pr", "pr"))
+    expect_equal(results(res), paste(s$table, s$method, s$direction, sep = "|"))
+    expect_true(all(abs(s$mf_correlation) <= 1))
+    expect_equal(s$mf_correlation[1], -s$mf_correlation[2])
+    up <- results(res, "a", "mwu", "up")
+    expect_true(all(up$multifunctionality > 0 & up$multifunctionality <= 1))
+    long <- significant_terms(res, fdr = 0.1)
+    expect_true(all(c("table", "method", "direction", "term_id", "fdr") %in% names(long)))
+    expect_equal(nrow(long), sum(vapply(results(res), function(k) sum(results(res, k)$fdr <= 0.1), numeric(1))))
+    expect_equal(nrow(significant_terms(res, fdr = 0)), 0)
+})
+
+test_that("gene multifunctionality follows the definition", {
+    memb <- Matrix::sparseMatrix(i = c(1, 1, 2, 2, 2), j = c(1, 2, 2, 3, 4), x = 1, dims = c(2, 5))
+    mf <- c(1 / (2 * 3), 1 / (2 * 3) + 1 / (3 * 2), 1 / (3 * 2), 1 / (3 * 2), 0)
+    expect_equal(GOFER:::.gene_multifunctionality(memb), rank(mf) / 5)
+})
+
+test_that("unknown options name the closest option", {
+    expect_error(GOFER:::.resolve_settings(list(min_gene = 3), NULL), "did you mean min_genes")
+    expect_error(GOFER:::.resolve_settings(list(fdr = 0.1), NULL), "write_config")
+    f <- tempfile(fileext = ".txt")
+    writeLines("report_fd = 0.1", f)
+    expect_error(GOFER:::.resolve_settings(list(), f), "line 1.*did you mean report_fdr")
+})
+
+test_that("options without a name are refused", {
+    expect_error(GOFER:::.resolve_settings(list("mwu"), NULL), "name = value")
+})
+
+test_that("names given to input files name the tables and networks", {
+    res <- enrich_scores(c(first = file.path(ext, "example_deseq2.tsv")), ann, go_file = go, retain_go_obo = TRUE,
+                         cpus = 1, plots = NULL, reduce_methods = NULL, output_dir = file.path(tempdir(), "test_named_file"))
+    expect_equal(unique(summary(res)$table), "first")
+    mod <- enrich_modules(c(net = file.path(ext, "example_kme.tsv")), ann, go_file = go, retain_go_obo = TRUE,
+                          cpus = 1, plots = NULL, reduce_methods = NULL, output_dir = file.path(tempdir(), "test_named_kme"))
+    expect_equal(unique(summary(mod)$network), "net")
+    expect_equal(GOFER:::.file_labels(c("a/x.tsv", b = "a/y.tsv")), c("x", "b"))
 })

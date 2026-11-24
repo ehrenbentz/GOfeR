@@ -13,7 +13,8 @@ reduce_terms(x, reduce_methods = c("wang", "ic", "slim"), ...)
 \code{"slim"}.}
 
 \item{...}{Further options (\code{similarity_threshold},
-\code{ic_measure}, \code{slim_subset}, \code{report_fdr}).}
+\code{theme_min_level}, \code{ic_measure}, \code{slim_subset},
+\code{report_fdr}).}
 }
 \value{
 The \code{GOFERResult} with themes added; see
@@ -39,10 +40,14 @@ their most significant term. The same step runs inside
 }
 For wang and ic, terms are clustered by complete linkage, so every pair
 of terms in a theme has a similarity of at least
-\code{similarity_threshold}. A theme is named by the most specific
-common ancestor of its members; \code{broad} marks themes whose common
-ancestor is the root or one of its children. The medoid is the member
-most similar to the other members.
+\code{similarity_threshold}. Broad terms do not define themes: two terms
+are grouped only if they share an ancestor at GO level
+\code{theme_min_level} or deeper (default: \code{min_level}, or 3 when
+\code{min_level} is not set), and a theme is named after the most
+specific such ancestor shared by all its members (\code{theme_term_id};
+\code{named_by} is \code{common_ancestor}). When the members share
+none, the theme is named after its medoid, the member most similar to
+the other members (\code{named_by} is \code{medoid}).
 }
 \examples{
 ext <- system.file("extdata", package = "GOFER")

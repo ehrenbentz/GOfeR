@@ -18,7 +18,10 @@ files (one network each), a data frame, or a named list of these.}
 \item{config}{Optional configuration file.}
 }
 \value{
-A \code{GOFERResult} object.
+A \code{GOFERResult} object. Result tables have the columns
+  described in \code{\link{enrich_scores}}, with \code{module} and
+  \code{module_members} added; \code{summary()} has one row per module
+  and method.
 }
 \description{
 Tests GO categories for every module of one or more WGCNA networks. Each

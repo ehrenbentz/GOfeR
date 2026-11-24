@@ -22,6 +22,10 @@
         stop("max_genes_fraction must be in (0, 1], or NULL", call. = FALSE)
     if (!is.null(s$min_level) && !is.null(s$max_level) && s$min_level > s$max_level)
         stop("min_level cannot be greater than max_level", call. = FALSE)
+    if (!is.null(s$theme_min_level) && s$theme_min_level < 0)
+        stop("theme_min_level must be >= 0, or NULL", call. = FALSE)
+    if (!(s$similarity_threshold > 0 && s$similarity_threshold <= 1))
+        stop("similarity_threshold must be in (0, 1]", call. = FALSE)
     if (!(s$cluster_cut_height > 0 && s$cluster_cut_height < 1))
         stop("cluster_cut_height must be between 0 and 1", call. = FALSE)
     if (!is.null(s$cpus) && s$cpus < 1) stop("cpus must be >= 1, or NULL", call. = FALSE)
@@ -47,6 +51,10 @@
         resolved$origin["pr_seed"] <- "drawn from R's random number generator"
     }
     .check_common(s)
+    if (is.null(s$theme_min_level)) {
+        s$theme_min_level <- if (is.null(s$min_level)) 3L else s$min_level
+        resolved$origin["theme_min_level"] <- if (is.null(s$min_level)) "default (min_level is not set)" else "min_level"
+    }
     out_dir <- s$output_dir
     dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
     .log_env$file <- file.path(out_dir, "run_log.txt")
@@ -80,7 +88,8 @@
     data.frame(term_id = design$term_ids,
                term_name = unname(obo$term_name[design$term_ids]),
                level = design$level,
-               n_genes = design$sizes)
+               n_genes = design$sizes,
+               multifunctionality = .term_multifunctionality(design))
 }
 
 ## Completes one family (one multiple-testing correction): FDR, universe
@@ -127,6 +136,37 @@
 #'   for the full list.
 #' @param config Optional configuration file.
 #' @return A \code{GOFERResult} object (see \code{\link{GOFERResult-class}}).
+#' @section Result tables:
+#' One table per score table, method and direction, each its own
+#' multiple-testing family (Benjamini-Hochberg \code{fdr}). Shared columns:
+#' \code{term_id}, \code{term_name}, \code{level} (longest path from the
+#' root), \code{n_genes} (universe genes in the term),
+#' \code{multifunctionality}, \code{p_value}, \code{fdr} and
+#' \code{n_universe}. Method columns: \code{delta_rank} (mwu; mean rank of
+#' the term's genes minus mean rank of the other genes),
+#' \code{n_sig_genes}, \code{enrichment_ratio}, \code{odds_ratio} and
+#' \code{n_sig_universe} (fisher), \code{average_precision},
+#' \code{null_exceedances}, \code{null_resamples} and
+#' \code{p_value_method} (pr).
+#' @section Fisher's exact test:
+#' The significant set is the genes with \code{fisher_column} (default
+#' \code{padj}) at or below \code{threshold}. Genes without a value in that
+#' column are not part of the Fisher universe, so with \code{padj} the
+#' genes removed by DESeq2 independent filtering are left out and the
+#' Fisher universe can be smaller than the universe of mwu and pr.
+#' \code{fisher_column = "pvalue"} thresholds raw p-values.
+#' @section Multifunctionality:
+#' Genes annotated to many terms can produce enrichment of many terms
+#' whatever the experiment (Gillis and Pavlidis 2011). Each universe gene
+#' gets a multifunctionality score, the sum over its tested terms of
+#' 1 / (genes in the term x genes outside it), ranked and scaled to (0, 1].
+#' The column \code{multifunctionality} of a result table is the mean of
+#' that rank over the genes of the term (about 0.5 for a random gene set).
+#' The column \code{mf_correlation} of \code{summary()} is the Spearman
+#' correlation between the gene scores of the test and gene
+#' multifunctionality; values far from 0 mean that the ranking itself
+#' favours multifunctional genes. Both are diagnostics; no p-value is
+#' adjusted.
 #' @examples
 #' ext <- system.file("extdata", package = "GOFER")
 #' res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
@@ -141,17 +181,20 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
     run <- .start_run(list(...), config, "scores")
     s <- run$s
     on.exit(.finish_run(run), add = TRUE)
+    if (is.null(s$score_type)) run$origin["score_type"] <- "default for test_direction"
     s <- .score_plan(s)
     run$s$score_type <- s$score_type
     directions <- s$directions
     if ("fisher" %in% s$methods && !(s$threshold > 0 && s$threshold <= 1))
         stop("threshold must be in (0, 1]", call. = FALSE)
+    if ("fisher" %in% s$methods && is.null(s$fisher_column))
+        stop("fisher_column cannot be NULL", call. = FALSE)
     if (s$score_type == "raw" && is.null(s$score_column))
         stop("score_type raw requires score_column", call. = FALSE)
 
     ann <- .cached_annotations(annotations, run)
     tables <- .collect_score_tables(scores)
-    results <- list(); pr_families <- list(); designs <- list()
+    results <- list(); pr_families <- list(); designs <- list(); mf_cor <- list()
 
     for (tab_name in names(tables)) {
         prefix <- if (is.null(s$output_prefix)) tab_name else paste0(s$output_prefix, "_", tab_name)
@@ -180,6 +223,7 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
                     df$delta_rank <- res$delta_rank
                     df$p_value <- res$two.sided
                     results[[paste0(tab_name, "|mwu|two_sided")]] <- .finish_family(df, d, s)
+                    mf_cor[[paste0(tab_name, "|mwu|two_sided")]] <- .mf_correlation(abs(d$values), d$gene_mf)
                 } else {
                     alts <- c(up = "greater", down = "less", enriched = "greater")[directions]
                     res <- .mwu_tests(d$membership, d$values, unique(unname(alts)))
@@ -188,6 +232,8 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
                         df$delta_rank <- res$delta_rank
                         df$p_value <- res[[alts[[dir]]]]
                         results[[paste0(tab_name, "|mwu|", dir)]] <- .finish_family(df, d, s)
+                        mf_cor[[paste0(tab_name, "|mwu|", dir)]] <-
+                            .mf_correlation(if (dir == "down") -d$values else d$values, d$gene_mf)
                     }
                 }
             }
@@ -195,6 +241,7 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
                 for (dir in directions) {
                     v <- if (dir == "down") -d$values else d$values
                     ap <- .average_precision(d$membership, v)
+                    mf_cor[[paste0(tab_name, "|pr|", dir)]] <- .mf_correlation(v, d$gene_mf)
                     pr_families[[paste0(tab_name, "|pr|", dir)]] <- list(
                         ap = ap, sizes = d$sizes, n_universe = d$n_universe, base = base,
                         design_key = paste0(tab_name, "|score"))
@@ -206,6 +253,9 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
             d <- .build_design(gs$gene[ok], gs$pvalue[ok], ann, run$hier, s, paste0(tab_name, " (fisher)"))
             designs[[paste0(tab_name, "|fisher")]] <- d
             significant <- d$values <= s$threshold
+            .log(tab_name, " (fisher): ", sum(significant), " of ", length(significant), " universe genes with ",
+                 s$fisher_column, " <= ", s$threshold)
+            mf_cor[[paste0(tab_name, "|fisher|enriched")]] <- .mf_correlation(significant, d$gene_mf)
             df <- .base_columns(d, run$obo)
             if (sum(significant) == 0 || sum(significant) == length(significant)) {
                 if (length(d$term_ids)) .log(tab_name, ": fisher not possible (all genes in one class)")
@@ -236,6 +286,9 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
         }
     }
 
+    key_parts <- do.call(rbind, strsplit(names(results), "|", fixed = TRUE))
+    results <- results[order(match(key_parts[, 1], names(tables)), match(key_parts[, 2], s$methods))]
+
     summary_rows <- list(); sig_terms <- list()
     for (key in names(results)) {
         parts <- strsplit(key, "|", fixed = TRUE)[[1]]
@@ -247,14 +300,17 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
         summary_rows[[key]] <- data.frame(table = tab_name, method = method, direction = dir,
                                           n_tests = nrow(df), n_universe = .first(df$n_universe),
                                           n_significant = sum(df$fdr <= s$report_fdr, na.rm = TRUE),
-                                          fdr_cutoff = s$report_fdr)
+                                          fdr_cutoff = s$report_fdr,
+                                          mf_correlation = .first(mf_cor[[key]]))
         sig_terms[[tab_name]] <- union(sig_terms[[tab_name]], df$term_id[!is.na(df$fdr) & df$fdr <= s$report_fdr])
     }
     term_genes <- list()
     for (tab_name in names(sig_terms)) {
         d <- designs[[paste0(tab_name, "|score")]]
-        if (is.null(d)) d <- designs[[paste0(tab_name, "|fisher")]]
-        tg <- .term_genes(d, sig_terms[[tab_name]])
+        df <- designs[[paste0(tab_name, "|fisher")]]
+        tg <- if (is.null(d)) .term_genes(df, sig_terms[[tab_name]]) else .term_genes(d, sig_terms[[tab_name]])
+        if (!is.null(d) && !is.null(df))
+            tg <- rbind(tg, .term_genes(df, setdiff(sig_terms[[tab_name]], tg$term_id)))
         prefix <- if (is.null(s$output_prefix)) tab_name else paste0(s$output_prefix, "_", tab_name)
         if (isTRUE(s$write_gene_lists) && nrow(tg))
             .write_tsv(tg, file.path(s$output_dir, "GENE_LISTS",
@@ -264,7 +320,8 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
     gene_lists <- do.call(rbind, unname(term_genes))
     summary <- do.call(rbind, unname(summary_rows))
     .write_tsv(summary, file.path(s$output_dir, paste0("summary_", s$namespace, ".tsv")))
-    .log("Done: ", length(results), " result tables")
+    .log("Done: ", length(results), " result tables; ", sum(summary$n_significant), " significant terms at FDR <= ",
+         s$report_fdr, " in ", sum(summary$n_significant > 0), " of them")
 
     res <- methods::new("GOFERResult", results = results, summary = summary,
                  category_genes = if (is.null(gene_lists)) data.frame() else gene_lists,

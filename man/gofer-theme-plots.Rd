@@ -13,6 +13,7 @@ plot_theme_dots(
   top_themes = NULL,
   file = NULL,
   dpi = NULL,
+  title = NULL,
   colors = list()
 )
 
@@ -23,6 +24,7 @@ plot_theme_graph(
   top_themes = NULL,
   file = NULL,
   dpi = NULL,
+  title = NULL,
   edge_labels = NULL,
   term_ids = NULL,
   colors = list()
@@ -45,6 +47,9 @@ and \code{graph_top_terms}.}
 \item{file}{PNG file to write. NULL: draw on the current device.}
 
 \item{dpi}{Resolution of the PNG file.}
+
+\item{title}{Figure title. NULL: a title naming the result tables shown,
+the namespace and the FDR cutoff. FALSE: no title.}
 
 \item{colors}{Named list of colour options for this figure only, for
 example \code{list(color_up = "darkorange", dots_colors = "inferno")};

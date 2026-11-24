@@ -43,6 +43,15 @@
     stop("Score input '", label, "' is not a file, a data frame or a DESeqResults object", call. = FALSE)
 }
 
+## Labels of input files: the names given to the paths, or the file names
+## without extension where no name was given.
+.file_labels <- function(paths) {
+    labels <- tools::file_path_sans_ext(basename(paths))
+    given <- names(paths)
+    if (!is.null(given)) labels[nzchar(given)] <- given[nzchar(given)]
+    labels
+}
+
 ## Named list of score tables from a file, a directory, a data frame, a
 ## DESeqResults object, or a named list of these.
 .collect_score_tables <- function(scores) {
@@ -54,7 +63,7 @@
     } else if (is.character(scores)) {
         missing <- scores[!file.exists(scores)]
         if (length(missing)) stop("Score file(s) not found: ", paste(missing, collapse = ", "), call. = FALSE)
-        scores <- stats::setNames(as.list(scores), tools::file_path_sans_ext(basename(scores)))
+        scores <- stats::setNames(as.list(unname(scores)), .file_labels(scores))
     } else if (!is.list(scores) || is.data.frame(scores)) {
         scores <- list(scores = scores)
     }
@@ -107,7 +116,14 @@
                 .numeric_column(tab, s$fold_change_column, "Fold-change column", label),
             raw = .numeric_column(tab, s$score_column, "Score column", label))
     }
-    pvalue <- if ("fisher" %in% s$methods) .pvalue_column(tab, s$pvalue_column, label) else NULL
+    pvalue <- NULL
+    if ("fisher" %in% s$methods) {
+        if (!s$fisher_column %in% names(tab))
+            stop("fisher: column '", s$fisher_column, "' not found in '", label, "'. Set fisher_column to the ",
+                 "column to threshold (for example fisher_column = \"pvalue\"). Columns: ",
+                 paste(names(tab)[-1], collapse = ", "), call. = FALSE)
+        pvalue <- .pvalue_column(tab, s$fisher_column, label)
+    }
     dup <- table(tab$gene)
     dup <- dup[dup > 1]
     list(gene = tab$gene, value = value, pvalue = pvalue,

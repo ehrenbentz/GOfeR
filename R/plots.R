@@ -47,6 +47,25 @@
     stats::setNames(apply(parts[, varying, drop = FALSE], 1, paste, collapse = " "), keys)
 }
 
+## Default figure title: what the figure shows, the parts of the result
+## table names shared by all selected tables, the namespace and the FDR
+## cutoff.
+.auto_title <- function(x, keys, what, fdr = NULL) {
+    parts <- do.call(rbind, strsplit(keys, "|", fixed = TRUE))
+    shared <- apply(parts, 2, function(col) length(unique(col)) == 1)
+    scope <- if (any(shared)) paste(parts[1, shared], collapse = ", ") else "all result tables"
+    paste0(what, ": ", scope, " (GO ", x@settings$namespace,
+           if (!is.null(fdr)) paste0(", FDR <= ", fdr), ")")
+}
+
+## title argument of the plot functions: NULL gives the default title,
+## FALSE or "" none.
+.resolve_title <- function(title, auto) {
+    if (is.null(title)) return(auto)
+    if (identical(title, FALSE) || identical(title, "")) return(NULL)
+    as.character(title)
+}
+
 .direction_of <- function(keys, mode) {
     if (mode != "scores") return(rep("enriched", length(keys)))
     vapply(strsplit(keys, "|", fixed = TRUE), function(k) k[length(k)], character(1))
@@ -126,6 +145,7 @@
                        axis.text.y = ggplot2::element_text(colour = "black"),
                        panel.grid.major = ggplot2::element_line(linewidth = 0.2, colour = "grey90"),
                        plot.title = ggplot2::element_text(size = 9),
+                       plot.title.position = "plot",
                        legend.key.height = ggplot2::unit(0.14, "in"),
                        legend.key.width = ggplot2::unit(0.12, "in"))
     if (!is.null(file)) {
@@ -231,16 +251,19 @@
     d$direction <- .direction_of(d$family, x@info$mode)
     d <- d[order(d$fdr, d$term_id), ]
     d <- d[!duplicated(d$term_id), ]
-    d <- utils::head(d, top_terms)
-    .graph_draw(x, d, file, dpi, title, edge_labels, term_ids, cols)
+    top <- utils::head(d, top_terms)
+    note <- paste0("Filled boxes: FDR <= ", fdr, ". Heavy border: the ", nrow(top),
+                   " most significant terms, which define the graph.")
+    .graph_draw(x, top, d, file, dpi, title, edge_labels, term_ids, cols, note)
 }
 
-## GO graph of the terms in d (term_id, fdr, direction; optional extra: one
-## more label line) with all their ancestors.
-.graph_draw <- function(x, d, file, dpi, title, edge_labels, term_ids, cols) {
+## GO graph of the terms in top with all their ancestors. Every node found
+## in d (term_id, fdr, direction; optional extra: one more label line) is
+## filled and labelled with its FDR; the nodes of top have a heavy border.
+.graph_draw <- function(x, top, d, file, dpi, title, edge_labels, term_ids, cols, note = NULL) {
     ont <- .result_ontology(x)
     obo <- ont$obo; hier <- ont$hier
-    idx <- match(d$term_id, obo$current)
+    idx <- match(top$term_id, obo$current)
     nodes <- which(Matrix::colSums(hier$ancestors[idx, , drop = FALSE]) > 0)
     e <- hier$edges[hier$edges$child %in% nodes & hier$edges$parent %in% nodes, , drop = FALSE]
     ids <- obo$current[nodes]
@@ -278,11 +301,12 @@
     xr <- c(bb[1, 1], bb[2, 1]); yr <- c(bb[1, 2], bb[2, 2])
 
     top_margin <- if (is.null(title)) 0.15 else 0.45
-    width  <- diff(xr) / 72 + 0.3
-    height <- diff(yr) / 72 + 0.15 + top_margin
+    bottom_margin <- if (is.null(note)) 0.15 else 0.4
+    width  <- max(diff(xr) / 72 + 0.3, 5.5)
+    height <- diff(yr) / 72 + bottom_margin + top_margin
     scale <- min(1, 45 / max(width, height))
     if (!is.null(file)) .open_png(file, width * scale, height * scale, dpi)
-    old <- graphics::par(mai = c(0.15, 0.15, top_margin, 0.15) * scale, ps = 9 * scale, xpd = NA)
+    old <- graphics::par(mai = c(bottom_margin, 0.15, top_margin, 0.15) * scale, ps = 9 * scale, xpd = NA)
     on.exit({
         graphics::par(old)
         if (!is.null(file)) grDevices::dev.off()
@@ -314,10 +338,16 @@
     fill[!is.na(sig)] <- .fill_ramp(score[!is.na(sig)], d$direction[sig[!is.na(sig)]], cols$direction)
     lum <- colSums(grDevices::col2rgb(fill) * c(0.299, 0.587, 0.114)) / 255
     text_col <- ifelse(lum < 0.55, "#FFFFFF", "#000000")
+    is_top <- ids %in% top$term_id
     graphics::rect(nx - hw, ny - hh, nx + hw, ny + hh, col = fill,
-                   border = ifelse(is.na(sig), "#888888", "#333333"), lwd = 0.9 * scale)
+                   border = ifelse(is.na(sig), "#888888", ifelse(is_top, "#000000", "#333333")),
+                   lwd = ifelse(is_top, 2.6, 0.9) * scale)
     graphics::text(nx, ny, label, col = text_col, cex = 1)
-    if (!is.null(title)) graphics::mtext(title, side = 3, line = 0.6, cex = 1.1, adj = 0)
+    usr <- graphics::par("usr")
+    if (!is.null(title))
+        graphics::text(usr[1], usr[4] + 0.22 * 72, title, adj = c(0, 0.5), cex = 1.15, font = 2)
+    if (!is.null(note))
+        graphics::text(usr[1], usr[3] - 0.2 * 72, note, adj = c(0, 0.5), cex = 0.9, col = "#444444")
     invisible(g)
 }
 
@@ -331,7 +361,7 @@
     out <- lapply(keys, function(k) {
         t <- th[[paste(k, method, sep = "|")]]$themes
         if (is.null(t) || !nrow(t)) return(NULL)
-        key <- if ("common_ancestor_id" %in% names(t)) t$common_ancestor_id else t$theme_id
+        key <- if ("theme_term_id" %in% names(t)) t$theme_term_id else t$theme_id
         a <- stats::aggregate(list(n_terms = t$n_terms), list(term_id = key), sum)
         a$fdr <- stats::aggregate(t$min_fdr, list(key), min)$x[match(a$term_id, sort(unique(key)))]
         a$term_name <- t$theme_name[match(a$term_id, key)]
@@ -371,9 +401,11 @@
     d$direction <- .direction_of(d$family, x@info$mode)
     d <- d[order(d$fdr, -d$n_terms, d$term_id), ]
     d <- d[!duplicated(d$term_id), ]
-    d <- utils::head(d, top_themes)
     d$extra <- paste0(d$n_terms, if (method == "slim") " terms mapped" else " terms in theme")
-    .graph_draw(x, d, file, dpi, title, edge_labels, term_ids, cols)
+    top <- utils::head(d, top_themes)
+    note <- paste0("Filled boxes: themes. Heavy border: the ", nrow(top),
+                   " most significant themes, which define the graph.")
+    .graph_draw(x, top, d, file, dpi, title, edge_labels, term_ids, cols, note)
 }
 
 ## All figures requested by the option plots, written to FIGURES/ in the
@@ -396,20 +428,21 @@
         if ("dots" %in% s$plots) {
             f <- file.path(dir, "DOTS", paste0(stem(name), "_dots.png"))
             p <- .dots_plot(x, groups_dots[[name]], s$dots_top_terms, s$dots_max_terms, s$report_fdr,
-                            f, s$plot_dpi, title = gsub("|", " ", name, fixed = TRUE))
+                            f, s$plot_dpi, title = .auto_title(x, groups_dots[[name]], "Top terms", s$report_fdr))
             n_files <- n_files + !is.null(p)
         }
     }
     for (name in names(groups_detail)) {
-        title <- gsub("|", " ", name, fixed = TRUE)
         if ("dendrogram" %in% s$plots) {
             f <- file.path(dir, "DENDROGRAM", paste0(stem(name), "_dendrogram.png"))
-            p <- .dendrogram_plot(x, groups_detail[[name]], s$dendrogram_top_terms, s$report_fdr, f, s$plot_dpi, title)
+            p <- .dendrogram_plot(x, groups_detail[[name]], s$dendrogram_top_terms, s$report_fdr, f, s$plot_dpi,
+                                  .auto_title(x, groups_detail[[name]], "Significant terms by shared genes", s$report_fdr))
             n_files <- n_files + !is.null(p)
         }
         if ("graph" %in% s$plots) {
             f <- file.path(dir, "GRAPH", paste0(stem(name), "_graph.png"))
-            p <- .graph_plot(x, groups_detail[[name]], s$graph_top_terms, s$report_fdr, f, s$plot_dpi, title,
+            p <- .graph_plot(x, groups_detail[[name]], s$graph_top_terms, s$report_fdr, f, s$plot_dpi,
+                             .auto_title(x, groups_detail[[name]], "GO graph of the top terms", s$report_fdr),
                              s$graph_edge_labels, s$graph_term_ids)
             n_files <- n_files + !is.null(p)
         }
@@ -420,7 +453,7 @@
             if ("theme_dots" %in% s$plots) {
                 f <- file.path(dir, "THEME_DOTS", paste0(stem(name), "_", m, "_theme_dots.png"))
                 p <- .theme_dots_plot(x, groups_dots[[name]], m, s$dots_top_terms, s$dots_max_terms, f, s$plot_dpi,
-                                      title = paste(gsub("|", " ", name, fixed = TRUE), m, "themes"))
+                                      title = .auto_title(x, groups_dots[[name]], paste0("Themes (", m, ")"), s$report_fdr))
                 n_files <- n_files + !is.null(p)
             }
         }
@@ -428,7 +461,7 @@
             if ("theme_graph" %in% s$plots) {
                 f <- file.path(dir, "THEME_GRAPH", paste0(stem(name), "_", m, "_theme_graph.png"))
                 p <- .theme_graph_plot(x, groups_detail[[name]], m, s$graph_top_terms, f, s$plot_dpi,
-                                       title = paste(gsub("|", " ", name, fixed = TRUE), m, "themes"),
+                                       title = .auto_title(x, groups_detail[[name]], paste0("GO graph of the top themes (", m, ")"), s$report_fdr),
                                        edge_labels = s$graph_edge_labels, term_ids = s$graph_term_ids)
                 n_files <- n_files + !is.null(p)
             }
@@ -452,9 +485,11 @@
 #'   \item{plot_go_graph}{The most significant terms with all their
 #'     ancestors as a rooted GO graph (layout by Graphviz, package
 #'     Rgraphviz). Each box shows the GO ID, the term name and, for
-#'     significant terms, the FDR; fill colour shows direction and
-#'     significance. Solid grey lines are is_a relations, dashed blue lines
-#'     part_of relations; the relation can be printed on each line.}
+#'     significant terms, the FDR. Every significant term in the graph is
+#'     filled (colour shows direction and significance); the top terms
+#'     that define the graph have a heavy border. Solid grey lines are
+#'     is_a relations, dashed blue lines part_of relations; the relation
+#'     can be printed on each line.}
 #' }
 #' The same figures are written during a run when the option \code{plots}
 #' is set.
@@ -469,6 +504,8 @@
 #' @param fdr Significance cutoff. Default: \code{report_fdr} of the run.
 #' @param file PNG file to write. NULL: draw on the current device.
 #' @param dpi Resolution of the PNG file.
+#' @param title Figure title. NULL: a title naming the result tables shown,
+#'   the namespace and the FDR cutoff. FALSE: no title.
 #' @param colors Named list of colour options for this figure only, for
 #'   example \code{list(color_up = "darkorange", dots_colors = "inferno")};
 #'   see \code{\link{write_config}} for the colour options. Default: the
@@ -494,29 +531,39 @@ NULL
 
 #' @rdname gofer-plots
 #' @export
-plot_dots <- function(x, ..., top_terms = NULL, fdr = NULL, file = NULL, dpi = NULL, colors = list()) {
+plot_dots <- function(x, ..., top_terms = NULL, fdr = NULL, file = NULL, dpi = NULL, title = NULL,
+                      colors = list()) {
     s <- .update_settings(x, colors)@settings
-    .dots_plot(x, .match_keys(x, c(...)), if (is.null(top_terms)) s$dots_top_terms else top_terms,
-               s$dots_max_terms, if (is.null(fdr)) s$report_fdr else fdr, file,
-               if (is.null(dpi)) s$plot_dpi else dpi, cols = .plot_colours(s))
+    keys <- .match_keys(x, c(...))
+    if (is.null(fdr)) fdr <- s$report_fdr
+    .dots_plot(x, keys, if (is.null(top_terms)) s$dots_top_terms else top_terms,
+               s$dots_max_terms, fdr, file, if (is.null(dpi)) s$plot_dpi else dpi,
+               title = .resolve_title(title, .auto_title(x, keys, "Top terms", fdr)), cols = .plot_colours(s))
 }
 
 #' @rdname gofer-plots
 #' @export
-plot_dendrogram <- function(x, ..., top_terms = NULL, fdr = NULL, file = NULL, dpi = NULL, colors = list()) {
+plot_dendrogram <- function(x, ..., top_terms = NULL, fdr = NULL, file = NULL, dpi = NULL, title = NULL,
+                            colors = list()) {
     s <- .update_settings(x, colors)@settings
-    .dendrogram_plot(x, .match_keys(x, c(...)), if (is.null(top_terms)) s$dendrogram_top_terms else top_terms,
-                     if (is.null(fdr)) s$report_fdr else fdr, file, if (is.null(dpi)) s$plot_dpi else dpi,
+    keys <- .match_keys(x, c(...))
+    if (is.null(fdr)) fdr <- s$report_fdr
+    .dendrogram_plot(x, keys, if (is.null(top_terms)) s$dendrogram_top_terms else top_terms,
+                     fdr, file, if (is.null(dpi)) s$plot_dpi else dpi,
+                     title = .resolve_title(title, .auto_title(x, keys, "Significant terms by shared genes", fdr)),
                      cols = .plot_colours(s))
 }
 
 #' @rdname gofer-plots
 #' @export
-plot_go_graph <- function(x, ..., top_terms = NULL, fdr = NULL, file = NULL, dpi = NULL,
+plot_go_graph <- function(x, ..., top_terms = NULL, fdr = NULL, file = NULL, dpi = NULL, title = NULL,
                           edge_labels = NULL, term_ids = NULL, colors = list()) {
     s <- .update_settings(x, colors)@settings
-    .graph_plot(x, .match_keys(x, c(...)), if (is.null(top_terms)) s$graph_top_terms else top_terms,
-                if (is.null(fdr)) s$report_fdr else fdr, file, if (is.null(dpi)) s$plot_dpi else dpi,
+    keys <- .match_keys(x, c(...))
+    if (is.null(fdr)) fdr <- s$report_fdr
+    .graph_plot(x, keys, if (is.null(top_terms)) s$graph_top_terms else top_terms,
+                fdr, file, if (is.null(dpi)) s$plot_dpi else dpi,
+                title = .resolve_title(title, .auto_title(x, keys, "GO graph of the top terms", fdr)),
                 edge_labels = if (is.null(edge_labels)) s$graph_edge_labels else edge_labels,
                 term_ids = if (is.null(term_ids)) s$graph_term_ids else term_ids, cols = .plot_colours(s))
 }
@@ -558,21 +605,28 @@ NULL
 #' @rdname gofer-theme-plots
 #' @export
 plot_theme_dots <- function(x, ..., method = NULL, top_themes = NULL, file = NULL, dpi = NULL,
-                            colors = list()) {
+                            title = NULL, colors = list()) {
     s <- .update_settings(x, colors)@settings
-    .theme_dots_plot(x, .match_keys(x, c(...)), .theme_method(x, method),
+    keys <- .match_keys(x, c(...))
+    method <- .theme_method(x, method)
+    auto <- .auto_title(x, keys, paste0("Themes (", method, ")"), s$report_fdr)
+    .theme_dots_plot(x, keys, method,
                      if (is.null(top_themes)) s$dots_top_terms else top_themes, s$dots_max_terms,
-                     file, if (is.null(dpi)) s$plot_dpi else dpi, cols = .plot_colours(s))
+                     file, if (is.null(dpi)) s$plot_dpi else dpi, title = .resolve_title(title, auto),
+                     cols = .plot_colours(s))
 }
 
 #' @rdname gofer-theme-plots
 #' @export
 plot_theme_graph <- function(x, ..., method = NULL, top_themes = NULL, file = NULL, dpi = NULL,
-                             edge_labels = NULL, term_ids = NULL, colors = list()) {
+                             title = NULL, edge_labels = NULL, term_ids = NULL, colors = list()) {
     s <- .update_settings(x, colors)@settings
-    .theme_graph_plot(x, .match_keys(x, c(...)), .theme_method(x, method),
+    keys <- .match_keys(x, c(...))
+    method <- .theme_method(x, method)
+    auto <- .auto_title(x, keys, paste0("GO graph of the top themes (", method, ")"), s$report_fdr)
+    .theme_graph_plot(x, keys, method,
                       if (is.null(top_themes)) s$graph_top_terms else top_themes,
-                      file, if (is.null(dpi)) s$plot_dpi else dpi,
+                      file, if (is.null(dpi)) s$plot_dpi else dpi, title = .resolve_title(title, auto),
                       edge_labels = if (is.null(edge_labels)) s$graph_edge_labels else edge_labels,
                       term_ids = if (is.null(term_ids)) s$graph_term_ids else term_ids,
                       cols = .plot_colours(s))

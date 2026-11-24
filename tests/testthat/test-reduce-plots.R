@@ -28,6 +28,36 @@ test_that("information content similarity uses the most informative common ances
     expect_equal(sim[1, 3], 0)
     rel <- GOFER:::.ic_similarity(c(2L, 3L, 4L), list(ancestors = anc), ic, "rel")
     expect_equal(rel[1, 2], 2 * 1 / (1 + 2) * (1 - exp(-1)))
+    ## the only common ancestor of a and b at level 1 or deeper is a; none at level 2
+    deep <- GOFER:::.ic_similarity(c(2L, 3L, 4L), list(ancestors = anc, level = c(0, 1, 2, 1)), ic, "lin", min_level = 2)
+    expect_equal(deep[1, 2], 0)
+    expect_equal(diag(deep), c(1, 1, 1))
+})
+
+test_that("broad terms do not define themes", {
+    res <- run("test_theme_level", reduce_methods = "wang,ic", theme_min_level = 4)
+    ont <- GOFER:::.result_ontology(res)
+    hier <- ont$hier
+    for (key in themes(res)) {
+        parts <- strsplit(key, "|", fixed = TRUE)[[1]]
+        th <- themes(res, parts)
+        mem <- theme_members(res, parts)
+        expect_true(all(th$named_by %in% c("common_ancestor", "medoid")))
+        expect_true(all(th$theme_term_level[th$named_by == "common_ancestor"] >= 4))
+        expect_true(all(th$theme_term_id[th$named_by == "medoid"] == th$medoid_id[th$named_by == "medoid"]))
+        ## every pair of members shares an ancestor at level 4 or deeper
+        for (id in th$theme_id[th$n_terms > 1]) {
+            a <- hier$ancestors[match(mem$term_id[mem$theme_id == id], ont$obo$current), hier$level >= 4, drop = FALSE]
+            expect_true(all(as.matrix(Matrix::tcrossprod(a)) > 0))
+        }
+    }
+    expect_equal(settings(res)$theme_min_level, 4L)
+    expect_equal(settings(run("test_theme_level_default"))$theme_min_level, 3L)
+    expect_equal(settings(run("test_theme_level_min", min_level = 5))$theme_min_level, 5L)
+    all <- all_themes(res, "ic")
+    expect_true(all(c("table", "method", "direction", "reduction", "theme_name") %in% names(all)))
+    expect_equal(nrow(all), sum(vapply(themes(res)[grepl("ic$", themes(res))],
+                                       function(k) nrow(themes(res, strsplit(k, "|", fixed = TRUE)[[1]])), numeric(1))))
 })
 
 test_that("term reduction assigns every significant term and writes tables", {
@@ -59,8 +89,14 @@ test_that("figures are written", {
     expect_true(file.exists(file.path(fig, "DENDROGRAM", "example_deseq2_mwu_BP_dendrogram.png")))
     skip_if_not_installed("Rgraphviz")
     f <- file.path(tempdir(), "graph.png")
-    plot_go_graph(res, "example_deseq2", "mwu", file = f, dpi = 72)
+    plot_go_graph(res, "example_deseq2", "mwu", file = f, dpi = 72, top_terms = 3)
     expect_gt(file.size(f), 1000)
+    plot_go_graph(res, "example_deseq2", "mwu", file = f, dpi = 72, title = FALSE)
+    plot_go_graph(res, "example_deseq2", "mwu", file = f, dpi = 72, title = "My title")
+    expect_equal(GOFER:::.auto_title(res, results(res), "Top terms", 0.1),
+                 "Top terms: example_deseq2, mwu (GO BP, FDR <= 0.1)")
+    expect_null(GOFER:::.resolve_title(FALSE, "x"))
+    expect_equal(GOFER:::.resolve_title(NULL, "x"), "x")
     expect_error(plot_dots(res, "nope"), "No result table matches")
 })
 
