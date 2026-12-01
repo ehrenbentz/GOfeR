@@ -27,7 +27,13 @@
         bp <- .worker_env$snow
         if (!is.null(bp) && BiocParallel::bpisup(bp) && BiocParallel::bpnworkers(bp) == n) return(bp)
         stop_workers()
+        ## Workers are new R sessions; they get the library paths of this
+        ## session through R_LIBS so that they load the same gofer.
         bp <- BiocParallel::SnowParam(workers = n, type = "SOCK")
+        old_libs <- Sys.getenv("R_LIBS", unset = NA)
+        Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
+        on.exit(if (is.na(old_libs)) Sys.unsetenv("R_LIBS") else Sys.setenv(R_LIBS = old_libs), add = TRUE)
+        BiocParallel::bpstart(bp)
         .worker_env$snow <- bp
         return(bp)
     }
