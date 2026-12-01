@@ -170,6 +170,9 @@
 
 .result_ontology <- function(x) {
     s <- x@settings
+    if (identical(s$namespace, "SETS"))
+        stop("User-defined gene sets have no hierarchy; themes and GO graphs apply to GO namespaces only",
+             call. = FALSE)
     if (!file.exists(x@info$go_file))
         stop("GO file of this result not found: '", x@info$go_file, "'", call. = FALSE)
     ont <- .cached_ontology(x@info$go_file, s$namespace, s$propagate_part_of, s$use_cache)
@@ -239,8 +242,9 @@
 
 .post_process <- function(x) {
     s <- x@settings
+    if (isTRUE(s$write_gene_tables)) .write_gene_tables(x)
     if (length(s$reduce_methods)) x <- .reduce_object(x)
-    if (length(s$plots)) .plot_object(x)
+    if (length(s$plots) && s$namespace %in% s$plot_namespaces) .plot_object(x)
     x
 }
 
@@ -272,30 +276,35 @@
 #' none, the theme is named after its medoid, the member most similar to
 #' the other members (\code{named_by} is \code{medoid}).
 #'
-#' @param x A \code{GOFERResult}.
+#' @param x A \code{goferResult}.
 #' @param reduce_methods One or more of \code{"wang"}, \code{"ic"},
 #'   \code{"slim"}.
 #' @param ... Further options (\code{similarity_threshold},
 #'   \code{theme_min_level}, \code{ic_measure}, \code{slim_subset},
 #'   \code{report_fdr}).
-#' @return The \code{GOFERResult} with themes added; see
+#' @return The \code{goferResult} with themes added; see
 #'   \code{\link{themes}}. Theme and member tables are written to the
 #'   \code{THEMES} folder of the output directory.
 #' @examples
-#' ext <- system.file("extdata", package = "GOFER")
-#' res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
-#'                      file.path(ext, "example_annotations.tsv"),
-#'                      go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+#' ext <- system.file("example_data", package = "gofer")
+#' res <- enrich_scores(file.path(ext, "example_DESeq2_results.tsv"),
+#'                      file.path(ext, "example_GO_annotations.tsv"),
 #'                      cpus = 1, use_cache = FALSE, report_fdr = 0.1,
 #'                      output_dir = file.path(tempdir(), "example_themes"))
 #' res <- reduce_terms(res, "wang")
 #' themes(res)
-#' head(themes(res, "example_deseq2", "mwu", "down", "wang"))
+#' head(themes(res, "example_DESeq2_results", "mwu", "down", "wang"))
 #' @export
 reduce_terms <- function(x, reduce_methods = c("wang", "ic", "slim"), ...) {
-    x <- .update_settings(x, c(list(reduce_methods = reduce_methods), list(...)))
-    x@settings$output_dir <- x@info$output_dir
-    .reduce_object(x)
+    args <- c(list(reduce_methods = reduce_methods), list(...))
+    x <- .update_settings(x, args)
+    x@runs <- lapply(x@runs, function(r) {
+        if (identical(r@settings$namespace, "SETS")) return(r)
+        r <- .update_settings(r, args)
+        r@settings$output_dir <- r@info$output_dir
+        .reduce_object(r)
+    })
+    x
 }
 
 .theme_table <- function(x, parts, what) {
@@ -308,13 +317,16 @@ reduce_terms <- function(x, reduce_methods = c("wang", "ic", "slim"), ...) {
     th[[key]][[what]]
 }
 
-#' Themes of a GOFERResult
+#' Themes of a goferResult
 #'
-#' @param x A \code{GOFERResult} with themes (see \code{\link{reduce_terms}}).
+#' @param x A \code{goferResult} with themes (see \code{\link{reduce_terms}}).
 #' @param ... The name of a result table (as in \code{\link{results}})
 #'   followed by the reduction method, for example
 #'   \code{"F_VNO", "mwu", "up", "wang"}. No arguments: the names of all
 #'   theme tables.
+#' @param namespace GO namespace. \code{themes()} and \code{theme_members()}
+#'   take one (default: the first of the option \code{plot_namespaces});
+#'   \code{all_themes()} takes one or more (default: all).
 #' @param method For \code{all_themes()}: the reduction method. Default:
 #'   the first method of the run.
 #' @return \code{themes()}: one row per theme. \code{theme_members()}: one
@@ -322,34 +334,33 @@ reduce_terms <- function(x, reduce_methods = c("wang", "ic", "slim"), ...) {
 #'   themes of every result table in one data frame, with the parts of the
 #'   table name as leading columns (no rows when there are no themes).
 #' @examples
-#' ext <- system.file("extdata", package = "GOFER")
-#' res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
-#'                      file.path(ext, "example_annotations.tsv"),
-#'                      go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+#' ext <- system.file("example_data", package = "gofer")
+#' res <- enrich_scores(file.path(ext, "example_DESeq2_results.tsv"),
+#'                      file.path(ext, "example_GO_annotations.tsv"),
 #'                      cpus = 1, use_cache = FALSE, report_fdr = 0.1, reduce_methods = "slim",
 #'                      output_dir = file.path(tempdir(), "example_themes2"))
-#' head(theme_members(res, "example_deseq2", "mwu", "down", "slim"))
+#' head(theme_members(res, "example_DESeq2_results", "mwu", "down", "slim"))
 #' @export
-themes <- function(x, ...) .theme_table(x, c(...), "themes")
+themes <- function(x, ..., namespace = NULL) .theme_table(.run(x, namespace), c(...), "themes")
 
 #' @rdname themes
 #' @export
-theme_members <- function(x, ...) .theme_table(x, c(...), "members")
+theme_members <- function(x, ..., namespace = NULL) .theme_table(.run(x, namespace), c(...), "members")
 
 #' @rdname themes
 #' @export
-all_themes <- function(x, method = NULL) {
-    th <- x@info$themes
-    if (!length(th)) return(data.frame())
-    method <- .theme_method(x, method)
-    keys <- names(th)[sub("^.*\\|", "", names(th)) == method]
-    out <- lapply(keys, function(k) {
-        t <- th[[k]]$themes
-        if (is.null(t) || !nrow(t)) return(NULL)
-        cbind(.key_columns(rep(sub("\\|[^|]*$", "", k), nrow(t)), x@info$mode), reduction = method, t)
+all_themes <- function(x, method = NULL, namespace = NULL) {
+    runs <- .runs(x, namespace)
+    if (!length(unlist(lapply(runs, function(r) names(r@info$themes))))) return(data.frame())
+    method <- .theme_method(runs, method)
+    .stack_namespaces(runs, function(r) {
+        th <- r@info$themes
+        keys <- names(th)[sub("^.*\\|", "", names(th)) == method]
+        out <- lapply(keys, function(k) {
+            t <- th[[k]]$themes
+            if (is.null(t) || !nrow(t)) return(NULL)
+            cbind(.key_columns(rep(sub("\\|[^|]*$", "", k), nrow(t)), r@info$mode), reduction = method, t)
+        })
+        do.call(rbind, out)
     })
-    out <- do.call(rbind, out)
-    if (is.null(out)) return(data.frame())
-    rownames(out) <- NULL
-    out
 }

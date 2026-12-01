@@ -4,7 +4,7 @@
 \alias{enrich_scores}
 \title{GO enrichment of gene score tables}
 \usage{
-enrich_scores(scores, annotations, ..., config = NULL)
+enrich_scores(scores, annotations = NULL, ..., config = NULL)
 }
 \arguments{
 \item{scores}{A file, a directory of files, a data frame, a DESeqResults
@@ -22,11 +22,13 @@ for the full list.}
 \item{config}{Optional configuration file.}
 }
 \value{
-A \code{GOFERResult} object (see \code{\link{GOFERResult-class}}).
+A \code{goferResult} object (see \code{\link{goferResult-class}}).
 }
 \description{
 Tests GO categories for enrichment in one or more tables of gene scores,
-for example DESeq2 results. Every option has a default; a config file
+for example DESeq2 results. The GO namespaces of the option
+\code{namespace} (default: BP, MF and CC) are tested one after another,
+and each is written to its own subfolder of \code{output_dir}. Every option has a default; a config file
 (see \code{\link{write_config}}) overrides the defaults, and options given
 as arguments override the config file. All result tables, the settings of
 the run and a log are written to \code{output_dir}.
@@ -46,10 +48,24 @@ the term's genes minus mean rank of the other genes),
 \code{p_value_method} (pr).
 }
 
+\section{Input formats}{
+
+Result tables of DESeq2, edgeR and limma are recognized by their column
+names (option \code{de_format}), which sets the columns for the fold
+change, the test statistic, the p-value and the adjusted p-value. Genes
+are ranked by the signed test statistic where the table has one (DESeq2
+\code{stat}, limma \code{t}) and by -log10(p) with the sign of the fold
+change where it has none (edgeR, DESeq2 likelihood ratio tests). Tables
+of any other origin work with the column options
+(\code{pvalue_column}, \code{fold_change_column}, \code{wald_column},
+\code{fisher_column}) or with \code{score_type = "raw"} and
+\code{score_column}.
+}
+
 \section{Fisher's exact test}{
 
-The significant set is the genes with \code{fisher_column} (default
-\code{padj}) at or below \code{threshold}. Genes without a value in that
+The significant set is the genes with \code{fisher_column} (default: the
+adjusted p-value column of the format, \code{padj} for DESeq2) at or below \code{threshold}. Genes without a value in that
 column are not part of the Fisher universe, so with \code{padj} the
 genes removed by DESeq2 independent filtering are left out and the
 Fisher universe can be smaller than the universe of mwu and pr.
@@ -72,12 +88,11 @@ adjusted.
 }
 
 \examples{
-ext <- system.file("extdata", package = "GOFER")
-res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
-                     file.path(ext, "example_annotations.tsv"),
-                     go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+ext <- system.file("example_data", package = "gofer")
+res <- enrich_scores(file.path(ext, "example_DESeq2_results.tsv"),
+                     file.path(ext, "example_GO_annotations.tsv"),
                      methods = "mwu,fisher", cpus = 1, use_cache = FALSE,
                      output_dir = file.path(tempdir(), "example_scores"))
 res
-head(results(res, "example_deseq2", "mwu", "up"))
+head(results(res, "example_DESeq2_results", "mwu", "up"))
 }

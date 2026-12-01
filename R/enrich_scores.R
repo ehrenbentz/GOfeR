@@ -1,15 +1,16 @@
-## Directions tested for mwu and pr, and the score type: when score_type is
-## NULL, wald for directional tests and pvalue for enriched. The ranking by
-## -log10(p) of a Wald test is the ranking by |Wald statistic|, and the
-## ranking by signed_pvalue is the ranking by the Wald statistic.
+## Directions tested for mwu and pr. A score type given by the user must fit
+## the direction: signed scores for up and down, an unsigned score for
+## enriched. Without one, the score is chosen for each table from its format
+## (see .table_settings).
 .score_plan <- function(s) {
     d <- s$test_direction
-    if (is.null(s$score_type)) s$score_type <- if (d == "enriched") "pvalue" else "wald"
-    signed <- s$score_type %in% .signed_score_types
-    if (signed && d == "enriched")
-        stop("score_type ", s$score_type, " is signed; test_direction enriched needs an unsigned score (pvalue)", call. = FALSE)
-    if (!signed && d != "enriched")
-        stop("score_type pvalue is unsigned; test_direction ", d, " needs a signed score (wald or signed_pvalue)", call. = FALSE)
+    if (!is.null(s$score_type)) {
+        signed <- s$score_type %in% .signed_score_types
+        if (signed && d == "enriched")
+            stop("score_type ", s$score_type, " is signed; test_direction enriched needs an unsigned score (pvalue)", call. = FALSE)
+        if (!signed && d != "enriched")
+            stop("score_type pvalue is unsigned; test_direction ", d, " needs a signed score (wald or signed_pvalue)", call. = FALSE)
+    }
     s$directions <- if (d == "both") c("up", "down") else d
     s
 }
@@ -41,46 +42,103 @@
     }
 }
 
-## Shared start of a run: settings, output directory, log, workers,
-## ontology and annotations.
-.start_run <- function(call_args, config, applies) {
+## Runs one function per GO namespace and collects the results. Settings,
+## log, workers and the GO file are shared by the namespaces; each namespace
+## gets its own ontology, its own subfolder of the output directory and its
+## own result object. Namespaces without annotated genes are skipped.
+.run_namespaces <- function(call_args, config, applies, one_namespace, has_go = TRUE) {
+    objects <- list()
+    for (key in c("gene_info", "gene_sets")) {
+        value <- call_args[[key]]
+        if (is.null(value) || (is.character(value) && length(value) == 1)) next
+        objects[[key]] <- value
+        call_args[[key]] <- "(R object)"
+    }
     resolved <- .resolve_settings(call_args, config)
     s <- resolved$settings
+    origin <- resolved$origin
     if (is.null(s$pr_seed)) {
         s$pr_seed <- sample.int(1e6, 1)
-        resolved$origin["pr_seed"] <- "drawn from R's random number generator"
+        origin["pr_seed"] <- "drawn from R's random number generator"
     }
     .check_common(s)
     if (is.null(s$theme_min_level)) {
         s$theme_min_level <- if (is.null(s$min_level)) 3L else s$min_level
-        resolved$origin["theme_min_level"] <- if (is.null(s$min_level)) "default (min_level is not set)" else "min_level"
+        origin["theme_min_level"] <- if (is.null(s$min_level)) "default (min_level is not set)" else "min_level"
     }
+    .check_environment(s)
+    if (applies == "scores") s <- .score_plan(s)
     out_dir <- s$output_dir
     dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+    .check_output_dir(out_dir)
     .log_env$file <- file.path(out_dir, "run_log.txt")
     file.create(.log_env$file)
-    .log("GOFER ", as.character(utils::packageVersion("GOFER")), "; output directory '",
+    on.exit(.log_env$file <- NULL, add = TRUE)
+    .log("GOfeR ", as.character(utils::packageVersion("gofer")), "; output directory '",
          normalizePath(out_dir), "'")
     bp <- .make_bpparam(s$cpus, s$backend)
-    go_file <- .ensure_go_obo(s$go_file, s$retain_go_obo)
-    ont  <- .cached_ontology(go_file, s$namespace, s$propagate_part_of, s$use_cache)
-    obo  <- ont$obo
-    hier <- ont$hier
-    list(s = s, origin = resolved$origin, bp = bp, obo = obo, hier = hier, go_file = go_file,
-         applies = applies)
+    on.exit(if (methods::is(bp, "MulticoreParam") && BiocParallel::bpisup(bp)) BiocParallel::bpstop(bp),
+            add = TRUE)
+    gene_info <- .read_gene_info(if (is.null(objects$gene_info)) s$gene_info else objects$gene_info)
+    sets <- .read_gene_sets(if (is.null(objects$gene_sets)) s$gene_sets else objects$gene_sets)
+    if (!has_go && is.null(sets))
+        stop("Nothing to test: give annotations (gene-to-GO), gene_sets, or both", call. = FALSE)
+    if (!is.null(gene_info))
+        .log("Gene information: ", nrow(gene_info), " genes; columns ", paste(names(gene_info)[-1], collapse = ", "))
+    go_file <- if (has_go) .ensure_go_obo(s$go_file, s$retain_go_obo) else NULL
+    go_version <- if (has_go) "not read" else "not used (gene sets only)"
+    write_settings <- function() {
+        header <- c("GOfeR settings of this run", "",
+                    paste0("GOfeR version: ", as.character(utils::packageVersion("gofer"))),
+                    paste0("Date: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
+                    if (has_go) paste0("GO file: ", normalizePath(go_file), " (data-version ", go_version, ")")
+                    else "GO file: not used (gene sets only)",
+                    "This file can be passed back as config = to repeat the run.")
+        writeLines(.render_settings(s, origin, applies = applies, header = header),
+                   file.path(out_dir, "settings.txt"))
+        .log("Settings written to '", file.path(out_dir, "settings.txt"), "'")
+    }
+    on.exit(write_settings(), add = TRUE, after = FALSE)
+
+    runs <- list()
+    for (ns in if (has_go) s$namespace else character(0)) {
+        .log("Namespace ", ns)
+        ont <- .cached_ontology(go_file, ns, s$propagate_part_of, s$use_cache)
+        go_version <- ont$obo$data_version
+        s_ns <- s
+        s_ns$namespace <- ns
+        s_ns$output_dir <- file.path(out_dir, ns)
+        res <- one_namespace(list(s = s_ns, origin = origin, bp = bp, obo = ont$obo, hier = ont$hier,
+                                  go_file = go_file, applies = applies, gene_info = gene_info))
+        if (!is.null(res)) runs[[ns]] <- res
+    }
+    if (has_go && !length(runs))
+        stop("The annotations hold no GO terms of the namespaces tested (",
+             paste(s$namespace, collapse = ", "), ")", call. = FALSE)
+    if (!is.null(sets)) {
+        .log("User-defined gene sets: ", ncol(sets$G), " sets with ", length(sets$genes), " genes")
+        s_ns <- s
+        s_ns$namespace <- "SETS"
+        s_ns$output_dir <- file.path(out_dir, "SETS")
+        s_ns$plot_namespaces <- "SETS"
+        s_ns$plots <- intersect(s$plots, c("dots", "dendrogram", "ranks"))
+        s_ns["min_level"] <- list(NULL)
+        s_ns["max_level"] <- list(NULL)
+        s_ns["reduce_methods"] <- list(NULL)
+        res <- one_namespace(list(s = s_ns, origin = origin, bp = bp, obo = sets$obo, hier = sets$hier,
+                                  go_file = go_file, applies = applies, gene_info = gene_info, ann = sets))
+        if (!is.null(res)) runs[["SETS"]] <- res
+    }
+    methods::new("goferResult", runs = runs, settings = s,
+                 info = list(mode = applies, go_file = go_file, go_version = go_version,
+                             output_dir = normalizePath(out_dir)))
 }
 
-.finish_run <- function(run) {
-    if (methods::is(run$bp, "MulticoreParam") && BiocParallel::bpisup(run$bp)) BiocParallel::bpstop(run$bp)
-    header <- c("GOFER settings of this run", "",
-                paste0("GOFER version: ", as.character(utils::packageVersion("GOFER"))),
-                paste0("Date: ", format(Sys.time(), "%Y-%m-%d %H:%M:%S")),
-                paste0("GO file: ", normalizePath(run$go_file), " (data-version ", run$obo$data_version, ")"),
-                "This file can be passed back as config = to repeat the run.")
-    writeLines(.render_settings(run$s, run$origin, applies = run$applies, header = header),
-               file.path(run$s$output_dir, "settings.txt"))
-    .log("Settings written to '", file.path(run$s$output_dir, "settings.txt"), "'")
-    .log_env$file <- NULL
+## TRUE (with a log line) when no gene has a term in the namespace of a run.
+.no_annotations <- function(ann, run) {
+    if (length(ann$genes)) return(FALSE)
+    .log("No gene is annotated to a term of namespace ", run$s$namespace, "; namespace skipped")
+    TRUE
 }
 
 ## Columns shared by every result table.
@@ -120,7 +178,9 @@
 #' GO enrichment of gene score tables
 #'
 #' Tests GO categories for enrichment in one or more tables of gene scores,
-#' for example DESeq2 results. Every option has a default; a config file
+#' for example DESeq2 results. The GO namespaces of the option
+#' \code{namespace} (default: BP, MF and CC) are tested one after another,
+#' and each is written to its own subfolder of \code{output_dir}. Every option has a default; a config file
 #' (see \code{\link{write_config}}) overrides the defaults, and options given
 #' as arguments override the config file. All result tables, the settings of
 #' the run and a log are written to \code{output_dir}.
@@ -135,7 +195,7 @@
 #' @param ... Options as \code{key = value}; see \code{\link{write_config}}
 #'   for the full list.
 #' @param config Optional configuration file.
-#' @return A \code{GOFERResult} object (see \code{\link{GOFERResult-class}}).
+#' @return A \code{goferResult} object (see \code{\link{goferResult-class}}).
 #' @section Result tables:
 #' One table per score table, method and direction, each its own
 #' multiple-testing family (Benjamini-Hochberg \code{fdr}). Shared columns:
@@ -148,9 +208,20 @@
 #' \code{n_sig_universe} (fisher), \code{average_precision},
 #' \code{null_exceedances}, \code{null_resamples} and
 #' \code{p_value_method} (pr).
+#' @section Input formats:
+#' Result tables of DESeq2, edgeR and limma are recognized by their column
+#' names (option \code{de_format}), which sets the columns for the fold
+#' change, the test statistic, the p-value and the adjusted p-value. Genes
+#' are ranked by the signed test statistic where the table has one (DESeq2
+#' \code{stat}, limma \code{t}) and by -log10(p) with the sign of the fold
+#' change where it has none (edgeR, DESeq2 likelihood ratio tests). Tables
+#' of any other origin work with the column options
+#' (\code{pvalue_column}, \code{fold_change_column}, \code{wald_column},
+#' \code{fisher_column}) or with \code{score_type = "raw"} and
+#' \code{score_column}.
 #' @section Fisher's exact test:
-#' The significant set is the genes with \code{fisher_column} (default
-#' \code{padj}) at or below \code{threshold}. Genes without a value in that
+#' The significant set is the genes with \code{fisher_column} (default: the
+#' adjusted p-value column of the format, \code{padj} for DESeq2) at or below \code{threshold}. Genes without a value in that
 #' column are not part of the Fisher universe, so with \code{padj} the
 #' genes removed by DESeq2 independent filtering are left out and the
 #' Fisher universe can be smaller than the universe of mwu and pr.
@@ -168,37 +239,38 @@
 #' favours multifunctional genes. Both are diagnostics; no p-value is
 #' adjusted.
 #' @examples
-#' ext <- system.file("extdata", package = "GOFER")
-#' res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
-#'                      file.path(ext, "example_annotations.tsv"),
-#'                      go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+#' ext <- system.file("example_data", package = "gofer")
+#' res <- enrich_scores(file.path(ext, "example_DESeq2_results.tsv"),
+#'                      file.path(ext, "example_GO_annotations.tsv"),
 #'                      methods = "mwu,fisher", cpus = 1, use_cache = FALSE,
 #'                      output_dir = file.path(tempdir(), "example_scores"))
 #' res
-#' head(results(res, "example_deseq2", "mwu", "up"))
+#' head(results(res, "example_DESeq2_results", "mwu", "up"))
 #' @export
-enrich_scores <- function(scores, annotations, ..., config = NULL) {
-    run <- .start_run(list(...), config, "scores")
+enrich_scores <- function(scores, annotations = NULL, ..., config = NULL) {
+    .run_namespaces(list(...), config, "scores",
+                    function(run) .scores_one_namespace(scores, annotations, run),
+                    has_go = !is.null(annotations))
+}
+
+## Score tables tested in the GO namespace of one run.
+.scores_one_namespace <- function(scores, annotations, run) {
     s <- run$s
-    on.exit(.finish_run(run), add = TRUE)
-    if (is.null(s$score_type)) run$origin["score_type"] <- "default for test_direction"
-    s <- .score_plan(s)
-    run$s$score_type <- s$score_type
     directions <- s$directions
     if ("fisher" %in% s$methods && !(s$threshold > 0 && s$threshold <= 1))
         stop("threshold must be in (0, 1]", call. = FALSE)
-    if ("fisher" %in% s$methods && is.null(s$fisher_column))
-        stop("fisher_column cannot be NULL", call. = FALSE)
-    if (s$score_type == "raw" && is.null(s$score_column))
+    if (identical(s$score_type, "raw") && is.null(s$score_column))
         stop("score_type raw requires score_column", call. = FALSE)
 
-    ann <- .cached_annotations(annotations, run)
+    ann <- if (is.null(run$ann)) .cached_annotations(annotations, run) else run$ann
+    if (.no_annotations(ann, run)) return(NULL)
     tables <- .collect_score_tables(scores)
-    results <- list(); pr_families <- list(); designs <- list(); mf_cor <- list()
+    results <- list(); pr_families <- list(); designs <- list(); mf_cor <- list(); gene_data <- list()
 
     for (tab_name in names(tables)) {
         prefix <- if (is.null(s$output_prefix)) tab_name else paste0(s$output_prefix, "_", tab_name)
-        gs <- .gene_scores(tables[[tab_name]], s, tab_name)
+        st <- .table_settings(tables[[tab_name]], s, tab_name)
+        gs <- .gene_scores(tables[[tab_name]], st, tab_name)
         if (nrow(gs$duplicated)) {
             .write_tsv(gs$duplicated, file.path(s$output_dir, "DUPLICATED_GENE_IDS",
                                                 paste0(prefix, "_duplicated_gene_ids.tsv")))
@@ -208,12 +280,13 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
 
         if (any(s$methods %in% c("mwu", "pr"))) {
             ok <- !is.na(gs$value)
-            if (s$score_type %in% c("wald", "raw") && all(gs$value[ok] >= 0))
-                stop("All ", s$score_type, " scores in '", tab_name, "' are >= 0, so they carry no direction ",
+            if (st$score_type %in% c("wald", "raw") && all(gs$value[ok] >= 0))
+                stop("All ", st$score_type, " scores in '", tab_name, "' are >= 0, so they carry no direction ",
                      "(DESeq2 LRT results have an unsigned stat column). Use score_type signed_pvalue, ",
                      "or test_direction enriched with score_type pvalue.", call. = FALSE)
             d <- .build_design(gs$gene[ok], gs$value[ok], ann, run$hier, s, tab_name)
             designs[[paste0(tab_name, "|score")]] <- d
+            gene_data[[paste0(tab_name, "|score")]] <- .gene_table(d, tables[[tab_name]], st)
             base <- .base_columns(d, run$obo)
             if ("mwu" %in% s$methods) {
                 if (isTRUE(s$two_sided)) {
@@ -252,9 +325,11 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
             ok <- !is.na(gs$pvalue)
             d <- .build_design(gs$gene[ok], gs$pvalue[ok], ann, run$hier, s, paste0(tab_name, " (fisher)"))
             designs[[paste0(tab_name, "|fisher")]] <- d
+            gene_data[[paste0(tab_name, "|fisher")]] <- .gene_table(d, tables[[tab_name]], st, fisher = TRUE)
             significant <- d$values <= s$threshold
-            .log(tab_name, " (fisher): ", sum(significant), " of ", length(significant), " universe genes with ",
-                 s$fisher_column, " <= ", s$threshold)
+            .log(tab_name, " (fisher): ", sum(significant), " of ", length(significant), " universe genes ",
+                 if (identical(st$fisher_column, ".set")) "are in the gene list"
+                 else paste0("with ", st$fisher_column, " <= ", s$threshold))
             mf_cor[[paste0(tab_name, "|fisher|enriched")]] <- .mf_correlation(significant, d$gene_mf)
             df <- .base_columns(d, run$obo)
             if (sum(significant) == 0 || sum(significant) == length(significant)) {
@@ -323,13 +398,13 @@ enrich_scores <- function(scores, annotations, ..., config = NULL) {
     .log("Done: ", length(results), " result tables; ", sum(summary$n_significant), " significant terms at FDR <= ",
          s$report_fdr, " in ", sum(summary$n_significant > 0), " of them")
 
-    res <- methods::new("GOFERResult", results = results, summary = summary,
+    res <- methods::new("goferRun", results = results, summary = summary,
                  category_genes = if (is.null(gene_lists)) data.frame() else gene_lists,
                  settings = s,
                  info = list(go_file = run$go_file, go_version = run$obo$data_version,
                              term_gene_counts = .term_gene_counts(ann),
                              n_annotated_genes = length(ann$genes),
-                             annotation_stats = ann$stats, mode = "scores",
+                             annotation_stats = ann$stats, mode = "scores", gene_data = gene_data, gene_info = run$gene_info,
                              output_dir = normalizePath(s$output_dir)))
     .post_process(res)
 }

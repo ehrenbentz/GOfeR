@@ -42,30 +42,36 @@
 #' @param annotations Gene-to-GO annotations (see \code{\link{enrich_scores}}).
 #' @param ... Options as \code{key = value}; see \code{\link{write_config}}.
 #' @param config Optional configuration file.
-#' @return A \code{GOFERResult} object. Result tables have the columns
+#' @return A \code{goferResult} object. Result tables have the columns
 #'   described in \code{\link{enrich_scores}}, with \code{module} and
 #'   \code{module_members} added; \code{summary()} has one row per module
 #'   and method.
 #' @examples
-#' ext <- system.file("extdata", package = "GOFER")
-#' res <- enrich_modules(file.path(ext, "example_kme.tsv"),
-#'                       file.path(ext, "example_annotations.tsv"),
-#'                       go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+#' ext <- system.file("example_data", package = "gofer")
+#' res <- enrich_modules(file.path(ext, "example_kME_matrix.tsv"),
+#'                       file.path(ext, "example_GO_annotations.tsv"),
 #'                       cpus = 1, use_cache = FALSE, output_dir = file.path(tempdir(), "example_modules"))
 #' res
-#' head(results(res, "example_kme", "blue", "signed_kme_mwu"))
+#' head(results(res, "example_kME_matrix", "turquoise", "signed_kme_mwu"))
 #' @export
-enrich_modules <- function(kme, annotations, ..., config = NULL) {
-    run <- .start_run(list(...), config, "modules")
+enrich_modules <- function(kme, annotations = NULL, ..., config = NULL) {
+    .run_namespaces(list(...), config, "modules",
+                    function(run) .modules_one_namespace(kme, annotations, run),
+                    has_go = !is.null(annotations))
+}
+
+## Modules tested in the GO namespace of one run.
+.modules_one_namespace <- function(kme, annotations, run) {
     s <- run$s
-    on.exit(.finish_run(run), add = TRUE)
-    ann <- .cached_annotations(annotations, run)
+    ann <- if (is.null(run$ann)) .cached_annotations(annotations, run) else run$ann
+    if (.no_annotations(ann, run)) return(NULL)
     tables <- .collect_kme_tables(kme)
     meths <- s$module_methods
-    results <- list(); pr_families <- list(); designs <- list(); module_info <- list(); mf_cor <- list()
+    results <- list(); pr_families <- list(); designs <- list(); module_info <- list(); mf_cor <- list(); gene_data <- list()
 
     for (net in names(tables)) {
         tab <- tables[[net]]
+        .check_kme_table(tab, s, net)
         if (!s$module_column %in% names(tab))
             stop("Module column '", s$module_column, "' not found in '", net, "'", call. = FALSE)
         kme_cols <- names(tab)[startsWith(names(tab), s$kme_prefix)]
@@ -74,6 +80,8 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
         d <- .build_design(tab$gene, seq_len(nrow(tab)), ann, run$hier, s, net)
         rows <- d$values
         designs[[net]] <- d
+        gene_data[[net]] <- data.frame(gene = d$genes, module = as.character(tab[[s$module_column]][rows]),
+                                       tab[rows, paste0(s$kme_prefix, modules), drop = FALSE], check.names = FALSE)
         base <- .base_columns(d, run$obo)
         for (m in modules) {
             k <- tab[[paste0(s$kme_prefix, m)]][rows]
@@ -193,13 +201,13 @@ enrich_modules <- function(kme, annotations, ..., config = NULL) {
          sum(summary$n_significant), " significant terms at FDR <= ", s$report_fdr, " in ",
          sum(summary$n_significant > 0), " of ", nrow(summary), " result tables")
 
-    res <- methods::new("GOFERResult", results = results, summary = summary,
+    res <- methods::new("goferRun", results = results, summary = summary,
                  category_genes = if (is.null(gene_lists)) data.frame() else gene_lists,
                  settings = s,
                  info = list(go_file = run$go_file, go_version = run$obo$data_version,
                              term_gene_counts = .term_gene_counts(ann),
                              n_annotated_genes = length(ann$genes),
-                             annotation_stats = ann$stats, mode = "modules",
+                             annotation_stats = ann$stats, mode = "modules", gene_data = gene_data, gene_info = run$gene_info,
                              recurrence = recurrence, output_dir = normalizePath(s$output_dir)))
     .post_process(res)
 }

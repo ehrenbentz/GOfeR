@@ -9,7 +9,7 @@
 ## an existing file.
 .ensure_go_obo <- function(go_file, retain) {
     if (is.null(go_file)) {
-        dir <- tools::R_user_dir("GOFER", which = "cache")
+        dir <- tools::R_user_dir("gofer", which = "cache")
         go_file <- file.path(dir, "go.obo")
     }
     exists <- file.exists(go_file)

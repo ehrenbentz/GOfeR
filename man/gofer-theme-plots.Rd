@@ -9,6 +9,7 @@
 plot_theme_dots(
   x,
   ...,
+  namespace = NULL,
   method = NULL,
   top_themes = NULL,
   file = NULL,
@@ -20,6 +21,7 @@ plot_theme_dots(
 plot_theme_graph(
   x,
   ...,
+  namespace = NULL,
   method = NULL,
   top_themes = NULL,
   file = NULL,
@@ -31,11 +33,17 @@ plot_theme_graph(
 )
 }
 \arguments{
-\item{x}{A \code{GOFERResult}.}
+\item{x}{A \code{goferResult}.}
 
 \item{...}{Leading parts of result table names, as in
 \code{\link{results}}; \code{"*"} matches any value, for example
 \code{"AOB", "*", "signed_kme_mwu"} for all modules of a network.}
+
+\item{namespace}{One or more GO namespaces (\code{"BP"}, \code{"MF"},
+\code{"CC"}). Default: the first of the option \code{plot_namespaces}
+(BP). With several namespaces the dot plots show one panel per
+namespace; the dendrogram and the graphs are drawn once per namespace,
+and the namespace is added to the file name.}
 
 \item{method}{Reduction method whose themes are shown (\code{"wang"},
 \code{"ic"} or \code{"slim"}). Default: the first method of the run.}
@@ -81,11 +89,10 @@ Figures of the themes from term reduction (see \code{\link{reduce_terms}}).
 }
 }
 \examples{
-ext <- system.file("extdata", package = "GOFER")
-res <- enrich_scores(file.path(ext, "example_deseq2.tsv"),
-                     file.path(ext, "example_annotations.tsv"),
-                     go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+ext <- system.file("example_data", package = "gofer")
+res <- enrich_scores(file.path(ext, "example_DESeq2_results.tsv"),
+                     file.path(ext, "example_GO_annotations.tsv"),
                      cpus = 1, use_cache = FALSE, report_fdr = 0.1,
                      output_dir = file.path(tempdir(), "example_theme_plots"))
-plot_theme_dots(res, "example_deseq2")
+plot_theme_dots(res, "example_DESeq2_results")
 }

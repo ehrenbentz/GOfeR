@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{stop_workers}
 \alias{stop_workers}
-\title{Stop the worker sessions kept by GOFER}
+\title{Stop the worker sessions kept by GOfeR}
 \usage{
 stop_workers()
 }
@@ -10,7 +10,7 @@ stop_workers()
 \code{NULL}, invisibly.
 }
 \description{
-On Windows (or with \code{backend = "snow"}) GOFER starts separate R
+On Windows (or with \code{backend = "snow"}) GOfeR starts separate R
 sessions as workers the first time a run needs them and keeps them for
 later runs in the same R session. They end with the R session; this
 function ends them earlier.

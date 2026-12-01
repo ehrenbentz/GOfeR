@@ -4,7 +4,7 @@
 \alias{enrich_modules}
 \title{GO enrichment of WGCNA co-expression modules}
 \usage{
-enrich_modules(kme, annotations, ..., config = NULL)
+enrich_modules(kme, annotations = NULL, ..., config = NULL)
 }
 \arguments{
 \item{kme}{A kME matrix file (gene IDs in the first column, a module
@@ -18,7 +18,7 @@ files (one network each), a data frame, or a named list of these.}
 \item{config}{Optional configuration file.}
 }
 \value{
-A \code{GOFERResult} object. Result tables have the columns
+A \code{goferResult} object. Result tables have the columns
   described in \code{\link{enrich_scores}}, with \code{module} and
   \code{module_members} added; \code{summary()} has one row per module
   and method.
@@ -34,11 +34,10 @@ recurrence table per network counts the modules in which each term is
 significant.
 }
 \examples{
-ext <- system.file("extdata", package = "GOFER")
-res <- enrich_modules(file.path(ext, "example_kme.tsv"),
-                      file.path(ext, "example_annotations.tsv"),
-                      go_file = file.path(ext, "example_go.obo"), retain_go_obo = TRUE,
+ext <- system.file("example_data", package = "gofer")
+res <- enrich_modules(file.path(ext, "example_kME_matrix.tsv"),
+                      file.path(ext, "example_GO_annotations.tsv"),
                       cpus = 1, use_cache = FALSE, output_dir = file.path(tempdir(), "example_modules"))
 res
-head(results(res, "example_kme", "blue", "signed_kme_mwu"))
+head(results(res, "example_kME_matrix", "turquoise", "signed_kme_mwu"))
 }

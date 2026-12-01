@@ -3,7 +3,7 @@
 ## settings that change the result, so later runs skip parsing.
 
 .cache_dir <- function() {
-    d <- file.path(tools::R_user_dir("GOFER", which = "cache"), "parsed")
+    d <- file.path(tools::R_user_dir("gofer", which = "cache"), "parsed")
     dir.create(d, recursive = TRUE, showWarnings = FALSE)
     d
 }
@@ -28,7 +28,7 @@
 .ontology_key <- function(go_file, namespace, propagate_part_of) {
     paste("ontology", unname(tools::md5sum(go_file)), namespace,
           if (propagate_part_of) "partof" else "isa",
-          as.character(utils::packageVersion("GOFER")), "f2", sep = "_")
+          as.character(utils::packageVersion("gofer")), "f2", sep = "_")
 }
 
 .cached_ontology <- function(go_file, namespace, propagate_part_of, use_cache) {

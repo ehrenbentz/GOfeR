@@ -72,12 +72,19 @@
     names(scores)[unnamed] <- paste0("table_", which(unnamed))
     if (anyDuplicated(names(scores)))
         stop("Score table names must be unique: ", paste(unique(names(scores)[duplicated(names(scores))]), collapse = ", "), call. = FALSE)
-    lapply(stats::setNames(names(scores), names(scores)),
-           function(nm) .as_score_table(scores[[nm]], nm))
+    lapply(stats::setNames(names(scores), names(scores)), function(nm) {
+        tab <- .as_score_table(scores[[nm]], nm)
+        .check_score_table(tab, nm)
+        tab
+    })
 }
 
 .numeric_column <- function(tab, column, role, label) {
-    if (is.null(column)) stop(role, ": no column name given", call. = FALSE)
+    if (is.null(column))
+        stop("'", label, "': no column is set for the ", tolower(role), ". The table was not recognized as DESeq2, ",
+             "edgeR or limma output, so name its columns with the options pvalue_column, fold_change_column, ",
+             "wald_column and fisher_column, or rank genes by one column with score_type = \"raw\" and score_column. ",
+             "Columns of the table: ", paste(names(tab)[-1], collapse = ", "), call. = FALSE)
     if (!column %in% names(tab))
         stop(role, " '", column, "' not found in '", label, "'. Columns: ",
              paste(names(tab)[-1], collapse = ", "), call. = FALSE)
@@ -116,8 +123,10 @@
                 .numeric_column(tab, s$fold_change_column, "Fold-change column", label),
             raw = .numeric_column(tab, s$score_column, "Score column", label))
     }
+    if (!is.null(value)) .check_scores(value, label, "score")
     pvalue <- NULL
     if ("fisher" %in% s$methods) {
+        if (is.null(s$fisher_column)) .numeric_column(tab, NULL, "Fisher significance column", label)
         if (!s$fisher_column %in% names(tab))
             stop("fisher: column '", s$fisher_column, "' not found in '", label, "'. Set fisher_column to the ",
                  "column to threshold (for example fisher_column = \"pvalue\"). Columns: ",

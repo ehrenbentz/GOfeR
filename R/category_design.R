@@ -4,12 +4,11 @@
 ## categories.
 
 .build_design <- function(gene_ids, values, ann, hier, s, label) {
+    if (isTRUE(ann$all_genes)) ann <- .sets_for_genes(ann, gene_ids, label)
     n_scored  <- length(gene_ids)
     gi        <- match(gene_ids, ann$genes)
     annotated <- which(!is.na(gi))
-    if (length(annotated) == 0)
-        stop("No gene IDs of '", label, "' are in the annotations (example: '",
-             gene_ids[1], "'; annotation example: '", ann$genes[1], "')", call. = FALSE)
+    .check_id_match(gene_ids, ann$genes, label)
     Gs    <- ann$G[gi[annotated], , drop = FALSE]
     sizes <- Matrix::colSums(Gs)
     n_annot <- length(annotated)

@@ -5,7 +5,7 @@ test_that("MWU p-values match wilcox.test with the normal approximation", {
     memb <- Matrix::sparseMatrix(i = rep(1:3, c(20, 50, 7)),
                                  j = c(sample(N, 20), sample(N, 50), sample(N, 7)),
                                  x = 1, dims = c(3, N))
-    res <- GOFER:::.mwu_tests(memb, values, c("greater", "less", "two.sided"))
+    res <- gofer:::.mwu_tests(memb, values, c("greater", "less", "two.sided"))
     for (k in 1:3) {
         inside <- as.logical(memb[k, ])
         for (alt in c("greater", "less", "two.sided")) {
@@ -22,7 +22,7 @@ test_that("Fisher p-values match fisher.test", {
     sig <- runif(N) < 0.15
     memb <- Matrix::sparseMatrix(i = rep(1:2, c(30, 12)), j = c(sample(N, 30), sample(N, 12)),
                                  x = 1, dims = c(2, N))
-    res <- GOFER:::.fisher_tests(memb, sig)
+    res <- gofer:::.fisher_tests(memb, sig)
     for (k in 1:2) {
         inside <- as.logical(memb[k, ])
         ft <- stats::fisher.test(table(factor(inside, c(TRUE, FALSE)), factor(sig, c(TRUE, FALSE))),
@@ -36,8 +36,8 @@ test_that("average precision of random sets matches the direct computation", {
     sizes <- c(3L, 10L, 40L)
     col_of <- match(seq_len(max(sizes)), sizes)
     col_of[is.na(col_of)] <- 0L
-    out <- GOFER:::.ap_null_chunk(5L, N, as.integer(col_of), length(sizes), 11)
-    sets <- GOFER:::.random_sets(5L, N, max(sizes), 11)
+    out <- gofer:::.ap_null_chunk(5L, N, as.integer(col_of), length(sizes), 11)
+    sets <- gofer:::.random_sets(5L, N, max(sizes), 11)
     expect_true(all(apply(sets, 1, function(x) !anyDuplicated(x) && all(x >= 1 & x <= N))))
     for (b in 1:5) {
         for (j in seq_along(sizes)) {
@@ -45,11 +45,11 @@ test_that("average precision of random sets matches the direct computation", {
             expect_equal(out[b, j], mean(seq_along(r) / r), tolerance = 1e-12)
         }
     }
-    expect_identical(GOFER:::.random_sets(3L, N, 10L, 7), GOFER:::.random_sets(3L, N, 10L, 7))
+    expect_identical(gofer:::.random_sets(3L, N, 10L, 7), gofer:::.random_sets(3L, N, 10L, 7))
 })
 
 test_that("random ranks are uniform", {
-    sets <- GOFER:::.random_sets(20000L, 10L, 1L, 3)
+    sets <- gofer:::.random_sets(20000L, 10L, 1L, 3)
     expect_gt(stats::chisq.test(table(sets[, 1]))$p.value, 1e-4)
 })
 
@@ -60,7 +60,7 @@ test_that("exceedance counts and kept tail values are correct", {
     size_col <- c(1L, 1L, 2L, 3L)
     counts <- numeric(4)
     top <- matrix(-Inf, 20, 3)
-    GOFER:::.pr_count_chunk(null_ap, ap_obs, size_col, counts, top)
+    gofer:::.pr_count_chunk(null_ap, ap_obs, size_col, counts, top)
     expect_equal(counts, vapply(1:4, function(i) sum(null_ap[, size_col[i]] >= ap_obs[i]), numeric(1)))
     expect_equal(top[, 2], utils::tail(sort(null_ap[, 2]), 20))
 })
@@ -68,6 +68,6 @@ test_that("exceedance counts and kept tail values are correct", {
 test_that("average precision of categories is computed on the ranking", {
     values <- c(5, 4, 3, 2, 1)
     memb <- Matrix::sparseMatrix(i = c(1, 1, 2), j = c(1, 3, 5), x = 1, dims = c(2, 5))
-    ap <- GOFER:::.average_precision(memb, values)
+    ap <- gofer:::.average_precision(memb, values)
     expect_equal(ap, c((1 / 1 + 2 / 3) / 2, 1 / 5))
 })

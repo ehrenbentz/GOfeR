@@ -1,0 +1,2001 @@
+gene_id	symbol	description
+gene0001	Gen0001	simulated protein 0001
+gene0002	Gen0002	simulated protein 0002
+gene0003	Imm0003	simulated immune signalling protein 0003
+gene0004	Gen0004	simulated protein 0004
+gene0005	Gen0005	simulated protein 0005
+gene0006	Gen0006	simulated protein 0006
+gene0007	Gen0007	simulated protein 0007
+gene0008	Imm0008	simulated immune signalling protein 0008
+gene0009	Gen0009	simulated protein 0009
+gene0010	Gen0010	simulated protein 0010
+gene0011	Nrn0011	simulated neuronal protein 0011
+gene0012	Gen0012	simulated protein 0012
+gene0013	Gen0013	simulated protein 0013
+gene0014	Gen0014	simulated protein 0014
+gene0015	Gen0015	simulated protein 0015
+gene0016	Gen0016	simulated protein 0016
+gene0017	Gen0017	simulated protein 0017
+gene0018	Gen0018	simulated protein 0018
+gene0019	Gen0019	simulated protein 0019
+gene0020	Nrn0020	simulated neuronal protein 0020
+gene0021	Gen0021	simulated protein 0021
+gene0022	Ccy0022	simulated cell cycle and DNA maintenance protein 0022
+gene0023	Gen0023	simulated protein 0023
+gene0024	Gen0024	simulated protein 0024
+gene0025	Ccy0025	simulated cell cycle and DNA maintenance protein 0025
+gene0026	Ccy0026	simulated cell cycle and DNA maintenance protein 0026
+gene0027	Gen0027	simulated protein 0027
+gene0028	Gen0028	simulated protein 0028
+gene0029	Gen0029	simulated protein 0029
+gene0030	Gen0030	simulated protein 0030
+gene0031	Imm0031	simulated immune signalling protein 0031
+gene0032	Gen0032	simulated protein 0032
+gene0033	Gen0033	simulated protein 0033
+gene0034	Gen0034	simulated protein 0034
+gene0035	Gen0035	simulated protein 0035
+gene0036	Gen0036	simulated protein 0036
+gene0037	Gen0037	simulated protein 0037
+gene0038	Gen0038	simulated protein 0038
+gene0039	Gen0039	simulated protein 0039
+gene0040	Gen0040	simulated protein 0040
+gene0041	Gen0041	simulated protein 0041
+gene0042	Mrc0042	simulated mitochondrial respiration protein 0042
+gene0043	Gen0043	simulated protein 0043
+gene0044	Imm0044	simulated immune signalling protein 0044
+gene0045	Gen0045	simulated protein 0045
+gene0046	Gen0046	simulated protein 0046
+gene0047	Gen0047	simulated protein 0047
+gene0048	Gen0048	simulated protein 0048
+gene0049	Gen0049	simulated protein 0049
+gene0050	Mrc0050	simulated mitochondrial respiration protein 0050
+gene0051	Gen0051	simulated protein 0051
+gene0052	Gen0052	simulated protein 0052
+gene0053	Mrc0053	simulated mitochondrial respiration protein 0053
+gene0054	Gen0054	simulated protein 0054
+gene0055	Mrc0055	simulated mitochondrial respiration protein 0055
+gene0056	Gen0056	simulated protein 0056
+gene0057	Gen0057	simulated protein 0057
+gene0058	Gen0058	simulated protein 0058
+gene0059	Gen0059	simulated protein 0059
+gene0060	Gen0060	simulated protein 0060
+gene0061	Gen0061	simulated protein 0061
+gene0062	Gen0062	simulated protein 0062
+gene0063	Ccy0063	simulated cell cycle and DNA maintenance protein 0063
+gene0064	Mrc0064	simulated mitochondrial respiration protein 0064
+gene0065	Gen0065	simulated protein 0065
+gene0066	Gen0066	simulated protein 0066
+gene0067	Gen0067	simulated protein 0067
+gene0068	Gen0068	simulated protein 0068
+gene0069	Gen0069	simulated protein 0069
+gene0070	Ccy0070	simulated cell cycle and DNA maintenance protein 0070
+gene0071	Imm0071	simulated immune signalling protein 0071
+gene0072	Gen0072	simulated protein 0072
+gene0073	Gen0073	simulated protein 0073
+gene0074	Gen0074	simulated protein 0074
+gene0075	Gen0075	simulated protein 0075
+gene0076	Gen0076	simulated protein 0076
+gene0077	Gen0077	simulated protein 0077
+gene0078	Gen0078	simulated protein 0078
+gene0079	Gen0079	simulated protein 0079
+gene0080	Gen0080	simulated protein 0080
+gene0081	Gen0081	simulated protein 0081
+gene0082	Gen0082	simulated protein 0082
+gene0083	Gen0083	simulated protein 0083
+gene0084	Hsp0084	simulated heat shock protein 0084
+gene0085	Gen0085	simulated protein 0085
+gene0086	Gen0086	simulated protein 0086
+gene0087	Nrn0087	simulated neuronal protein 0087
+gene0088	Gen0088	simulated protein 0088
+gene0089	Gen0089	simulated protein 0089
+gene0090	Gen0090	simulated protein 0090
+gene0091	Gen0091	simulated protein 0091
+gene0092	Mrc0092	simulated mitochondrial respiration protein 0092
+gene0093	Gen0093	simulated protein 0093
+gene0094	Imm0094	simulated immune signalling protein 0094
+gene0095	Gen0095	simulated protein 0095
+gene0096	Hsp0096	simulated heat shock protein 0096
+gene0097	Gen0097	simulated protein 0097
+gene0098	Gen0098	simulated protein 0098
+gene0099	Gen0099	simulated protein 0099
+gene0100	Imm0100	simulated immune signalling protein 0100
+gene0101	Gen0101	simulated protein 0101
+gene0102	Gen0102	simulated protein 0102
+gene0103	Gen0103	simulated protein 0103
+gene0104	Gen0104	simulated protein 0104
+gene0105	Gen0105	simulated protein 0105
+gene0106	Ccy0106	simulated cell cycle and DNA maintenance protein 0106
+gene0107	Gen0107	simulated protein 0107
+gene0108	Gen0108	simulated protein 0108
+gene0109	Gen0109	simulated protein 0109
+gene0110	Gen0110	simulated protein 0110
+gene0111	Gen0111	simulated protein 0111
+gene0112	Nrn0112	simulated neuronal protein 0112
+gene0113	Gen0113	simulated protein 0113
+gene0114	Gen0114	simulated protein 0114
+gene0115	Gen0115	simulated protein 0115
+gene0116	Gen0116	simulated protein 0116
+gene0117	Nrn0117	simulated neuronal protein 0117
+gene0118	Gen0118	simulated protein 0118
+gene0119	Gen0119	simulated protein 0119
+gene0120	Gen0120	simulated protein 0120
+gene0121	Gen0121	simulated protein 0121
+gene0122	Mrc0122	simulated mitochondrial respiration protein 0122
+gene0123	Gen0123	simulated protein 0123
+gene0124	Ccy0124	simulated cell cycle and DNA maintenance protein 0124
+gene0125	Gen0125	simulated protein 0125
+gene0126	Gen0126	simulated protein 0126
+gene0127	Nrn0127	simulated neuronal protein 0127
+gene0128	Gen0128	simulated protein 0128
+gene0129	Gen0129	simulated protein 0129
+gene0130	Gen0130	simulated protein 0130
+gene0131	Gen0131	simulated protein 0131
+gene0132	Gen0132	simulated protein 0132
+gene0133	Gen0133	simulated protein 0133
+gene0134	Gen0134	simulated protein 0134
+gene0135	Gen0135	simulated protein 0135
+gene0136	Gen0136	simulated protein 0136
+gene0137	Gen0137	simulated protein 0137
+gene0138	Gen0138	simulated protein 0138
+gene0139	Mrc0139	simulated mitochondrial respiration protein 0139
+gene0140	Gen0140	simulated protein 0140
+gene0141	Gen0141	simulated protein 0141
+gene0142	Gen0142	simulated protein 0142
+gene0143	Gen0143	simulated protein 0143
+gene0144	Gen0144	simulated protein 0144
+gene0145	Gen0145	simulated protein 0145
+gene0146	Nrn0146	simulated neuronal protein 0146
+gene0147	Gen0147	simulated protein 0147
+gene0148	Nrn0148	simulated neuronal protein 0148
+gene0149	Gen0149	simulated protein 0149
+gene0150	Gen0150	simulated protein 0150
+gene0151	Gen0151	simulated protein 0151
+gene0152	Hsp0152	simulated heat shock protein 0152
+gene0153	Imm0153	simulated immune signalling protein 0153
+gene0154	Gen0154	simulated protein 0154
+gene0155	Gen0155	simulated protein 0155
+gene0156	Gen0156	simulated protein 0156
+gene0157	Gen0157	simulated protein 0157
+gene0158	Hsp0158	simulated heat shock protein 0158
+gene0159	Gen0159	simulated protein 0159
+gene0160	Gen0160	simulated protein 0160
+gene0161	Imm0161	simulated immune signalling protein 0161
+gene0162	Gen0162	simulated protein 0162
+gene0163	Gen0163	simulated protein 0163
+gene0164	Gen0164	simulated protein 0164
+gene0165	Gen0165	simulated protein 0165
+gene0166	Gen0166	simulated protein 0166
+gene0167	Gen0167	simulated protein 0167
+gene0168	Gen0168	simulated protein 0168
+gene0169	Gen0169	simulated protein 0169
+gene0170	Gen0170	simulated protein 0170
+gene0171	Gen0171	simulated protein 0171
+gene0172	Gen0172	simulated protein 0172
+gene0173	Gen0173	simulated protein 0173
+gene0174	Imm0174	simulated immune signalling protein 0174
+gene0175	Gen0175	simulated protein 0175
+gene0176	Gen0176	simulated protein 0176
+gene0177	Gen0177	simulated protein 0177
+gene0178	Imm0178	simulated immune signalling protein 0178
+gene0179	Gen0179	simulated protein 0179
+gene0180	Gen0180	simulated protein 0180
+gene0181	Gen0181	simulated protein 0181
+gene0182	Gen0182	simulated protein 0182
+gene0183	Gen0183	simulated protein 0183
+gene0184	Gen0184	simulated protein 0184
+gene0185	Nrn0185	simulated neuronal protein 0185
+gene0186	Gen0186	simulated protein 0186
+gene0187	Gen0187	simulated protein 0187
+gene0188	Gen0188	simulated protein 0188
+gene0189	Imm0189	simulated immune signalling protein 0189
+gene0190	Gen0190	simulated protein 0190
+gene0191	Gen0191	simulated protein 0191
+gene0192	Nrn0192	simulated neuronal protein 0192
+gene0193	Nrn0193	simulated neuronal protein 0193
+gene0194	Gen0194	simulated protein 0194
+gene0195	Gen0195	simulated protein 0195
+gene0196	Imm0196	simulated immune signalling protein 0196
+gene0197	Gen0197	simulated protein 0197
+gene0198	Ccy0198	simulated cell cycle and DNA maintenance protein 0198
+gene0199	Nrn0199	simulated neuronal protein 0199
+gene0200	Nrn0200	simulated neuronal protein 0200
+gene0201	Ccy0201	simulated cell cycle and DNA maintenance protein 0201
+gene0202	Nrn0202	simulated neuronal protein 0202
+gene0203	Gen0203	simulated protein 0203
+gene0204	Gen0204	simulated protein 0204
+gene0205	Imm0205	simulated immune signalling protein 0205
+gene0206	Ccy0206	simulated cell cycle and DNA maintenance protein 0206
+gene0207	Gen0207	simulated protein 0207
+gene0208	Gen0208	simulated protein 0208
+gene0209	Gen0209	simulated protein 0209
+gene0210	Gen0210	simulated protein 0210
+gene0211	Gen0211	simulated protein 0211
+gene0212	Gen0212	simulated protein 0212
+gene0213	Gen0213	simulated protein 0213
+gene0214	Nrn0214	simulated neuronal protein 0214
+gene0215	Imm0215	simulated immune signalling protein 0215
+gene0216	Gen0216	simulated protein 0216
+gene0217	Gen0217	simulated protein 0217
+gene0218	Gen0218	simulated protein 0218
+gene0219	Hsp0219	simulated heat shock protein 0219
+gene0220	Gen0220	simulated protein 0220
+gene0221	Gen0221	simulated protein 0221
+gene0222	Gen0222	simulated protein 0222
+gene0223	Gen0223	simulated protein 0223
+gene0224	Gen0224	simulated protein 0224
+gene0225	Ccy0225	simulated cell cycle and DNA maintenance protein 0225
+gene0226	Gen0226	simulated protein 0226
+gene0227	Gen0227	simulated protein 0227
+gene0228	Gen0228	simulated protein 0228
+gene0229	Gen0229	simulated protein 0229
+gene0230	Gen0230	simulated protein 0230
+gene0231	Hsp0231	simulated heat shock protein 0231
+gene0232	Ccy0232	simulated cell cycle and DNA maintenance protein 0232
+gene0233	Gen0233	simulated protein 0233
+gene0234	Gen0234	simulated protein 0234
+gene0235	Hsp0235	simulated heat shock protein 0235
+gene0236	Gen0236	simulated protein 0236
+gene0237	Gen0237	simulated protein 0237
+gene0238	Nrn0238	simulated neuronal protein 0238
+gene0239	Gen0239	simulated protein 0239
+gene0240	Gen0240	simulated protein 0240
+gene0241	Gen0241	simulated protein 0241
+gene0242	Imm0242	simulated immune signalling protein 0242
+gene0243	Gen0243	simulated protein 0243
+gene0244	Gen0244	simulated protein 0244
+gene0245	Nrn0245	simulated neuronal protein 0245
+gene0246	Gen0246	simulated protein 0246
+gene0247	Gen0247	simulated protein 0247
+gene0248	Gen0248	simulated protein 0248
+gene0249	Mrc0249	simulated mitochondrial respiration protein 0249
+gene0250	Gen0250	simulated protein 0250
+gene0251	Gen0251	simulated protein 0251
+gene0252	Gen0252	simulated protein 0252
+gene0253	Gen0253	simulated protein 0253
+gene0254	Gen0254	simulated protein 0254
+gene0255	Gen0255	simulated protein 0255
+gene0256	Gen0256	simulated protein 0256
+gene0257	Nrn0257	simulated neuronal protein 0257
+gene0258	Gen0258	simulated protein 0258
+gene0259	Mrc0259	simulated mitochondrial respiration protein 0259
+gene0260	Gen0260	simulated protein 0260
+gene0261	Gen0261	simulated protein 0261
+gene0262	Nrn0262	simulated neuronal protein 0262
+gene0263	Gen0263	simulated protein 0263
+gene0264	Gen0264	simulated protein 0264
+gene0265	Gen0265	simulated protein 0265
+gene0266	Gen0266	simulated protein 0266
+gene0267	Nrn0267	simulated neuronal protein 0267
+gene0268	Ccy0268	simulated cell cycle and DNA maintenance protein 0268
+gene0269	Gen0269	simulated protein 0269
+gene0270	Mrc0270	simulated mitochondrial respiration protein 0270
+gene0271	Ccy0271	simulated cell cycle and DNA maintenance protein 0271
+gene0272	Gen0272	simulated protein 0272
+gene0273	Gen0273	simulated protein 0273
+gene0274	Gen0274	simulated protein 0274
+gene0275	Mrc0275	simulated mitochondrial respiration protein 0275
+gene0276	Gen0276	simulated protein 0276
+gene0277	Gen0277	simulated protein 0277
+gene0278	Hsp0278	simulated heat shock protein 0278
+gene0279	Gen0279	simulated protein 0279
+gene0280	Gen0280	simulated protein 0280
+gene0281	Gen0281	simulated protein 0281
+gene0282	Gen0282	simulated protein 0282
+gene0283	Gen0283	simulated protein 0283
+gene0284	Gen0284	simulated protein 0284
+gene0285	Gen0285	simulated protein 0285
+gene0286	Gen0286	simulated protein 0286
+gene0287	Gen0287	simulated protein 0287
+gene0288	Gen0288	simulated protein 0288
+gene0289	Ccy0289	simulated cell cycle and DNA maintenance protein 0289
+gene0290	Gen0290	simulated protein 0290
+gene0291	Gen0291	simulated protein 0291
+gene0292	Gen0292	simulated protein 0292
+gene0293	Nrn0293	simulated neuronal protein 0293
+gene0294	Ccy0294	simulated cell cycle and DNA maintenance protein 0294
+gene0295	Nrn0295	simulated neuronal protein 0295
+gene0296	Gen0296	simulated protein 0296
+gene0297	Gen0297	simulated protein 0297
+gene0298	Gen0298	simulated protein 0298
+gene0299	Ccy0299	simulated cell cycle and DNA maintenance protein 0299
+gene0300	Ccy0300	simulated cell cycle and DNA maintenance protein 0300
+gene0301	Gen0301	simulated protein 0301
+gene0302	Gen0302	simulated protein 0302
+gene0303	Gen0303	simulated protein 0303
+gene0304	Gen0304	simulated protein 0304
+gene0305	Gen0305	simulated protein 0305
+gene0306	Gen0306	simulated protein 0306
+gene0307	Gen0307	simulated protein 0307
+gene0308	Gen0308	simulated protein 0308
+gene0309	Gen0309	simulated protein 0309
+gene0310	Gen0310	simulated protein 0310
+gene0311	Gen0311	simulated protein 0311
+gene0312	Nrn0312	simulated neuronal protein 0312
+gene0313	Gen0313	simulated protein 0313
+gene0314	Gen0314	simulated protein 0314
+gene0315	Gen0315	simulated protein 0315
+gene0316	Gen0316	simulated protein 0316
+gene0317	Gen0317	simulated protein 0317
+gene0318	Gen0318	simulated protein 0318
+gene0319	Gen0319	simulated protein 0319
+gene0320	Gen0320	simulated protein 0320
+gene0321	Gen0321	simulated protein 0321
+gene0322	Ccy0322	simulated cell cycle and DNA maintenance protein 0322
+gene0323	Hsp0323	simulated heat shock protein 0323
+gene0324	Gen0324	simulated protein 0324
+gene0325	Imm0325	simulated immune signalling protein 0325
+gene0326	Gen0326	simulated protein 0326
+gene0327	Gen0327	simulated protein 0327
+gene0328	Gen0328	simulated protein 0328
+gene0329	Ccy0329	simulated cell cycle and DNA maintenance protein 0329
+gene0330	Mrc0330	simulated mitochondrial respiration protein 0330
+gene0331	Gen0331	simulated protein 0331
+gene0332	Gen0332	simulated protein 0332
+gene0333	Gen0333	simulated protein 0333
+gene0334	Gen0334	simulated protein 0334
+gene0335	Gen0335	simulated protein 0335
+gene0336	Gen0336	simulated protein 0336
+gene0337	Gen0337	simulated protein 0337
+gene0338	Gen0338	simulated protein 0338
+gene0339	Gen0339	simulated protein 0339
+gene0340	Mrc0340	simulated mitochondrial respiration protein 0340
+gene0341	Gen0341	simulated protein 0341
+gene0342	Gen0342	simulated protein 0342
+gene0343	Gen0343	simulated protein 0343
+gene0344	Gen0344	simulated protein 0344
+gene0345	Gen0345	simulated protein 0345
+gene0346	Gen0346	simulated protein 0346
+gene0347	Mrc0347	simulated mitochondrial respiration protein 0347
+gene0348	Gen0348	simulated protein 0348
+gene0349	Gen0349	simulated protein 0349
+gene0350	Gen0350	simulated protein 0350
+gene0351	Gen0351	simulated protein 0351
+gene0352	Gen0352	simulated protein 0352
+gene0353	Nrn0353	simulated neuronal protein 0353
+gene0354	Gen0354	simulated protein 0354
+gene0355	Gen0355	simulated protein 0355
+gene0356	Imm0356	simulated immune signalling protein 0356
+gene0357	Gen0357	simulated protein 0357
+gene0358	Gen0358	simulated protein 0358
+gene0359	Mrc0359	simulated mitochondrial respiration protein 0359
+gene0360	Gen0360	simulated protein 0360
+gene0361	Gen0361	simulated protein 0361
+gene0362	Gen0362	simulated protein 0362
+gene0363	Gen0363	simulated protein 0363
+gene0364	Gen0364	simulated protein 0364
+gene0365	Gen0365	simulated protein 0365
+gene0366	Gen0366	simulated protein 0366
+gene0367	Gen0367	simulated protein 0367
+gene0368	Gen0368	simulated protein 0368
+gene0369	Gen0369	simulated protein 0369
+gene0370	Nrn0370	simulated neuronal protein 0370
+gene0371	Gen0371	simulated protein 0371
+gene0372	Gen0372	simulated protein 0372
+gene0373	Hsp0373	simulated heat shock protein 0373
+gene0374	Gen0374	simulated protein 0374
+gene0375	Gen0375	simulated protein 0375
+gene0376	Mrc0376	simulated mitochondrial respiration protein 0376
+gene0377	Gen0377	simulated protein 0377
+gene0378	Gen0378	simulated protein 0378
+gene0379	Gen0379	simulated protein 0379
+gene0380	Ccy0380	simulated cell cycle and DNA maintenance protein 0380
+gene0381	Gen0381	simulated protein 0381
+gene0382	Gen0382	simulated protein 0382
+gene0383	Gen0383	simulated protein 0383
+gene0384	Gen0384	simulated protein 0384
+gene0385	Gen0385	simulated protein 0385
+gene0386	Gen0386	simulated protein 0386
+gene0387	Gen0387	simulated protein 0387
+gene0388	Gen0388	simulated protein 0388
+gene0389	Gen0389	simulated protein 0389
+gene0390	Gen0390	simulated protein 0390
+gene0391	Nrn0391	simulated neuronal protein 0391
+gene0392	Gen0392	simulated protein 0392
+gene0393	Gen0393	simulated protein 0393
+gene0394	Nrn0394	simulated neuronal protein 0394
+gene0395	Gen0395	simulated protein 0395
+gene0396	Gen0396	simulated protein 0396
+gene0397	Nrn0397	simulated neuronal protein 0397
+gene0398	Gen0398	simulated protein 0398
+gene0399	Ccy0399	simulated cell cycle and DNA maintenance protein 0399
+gene0400	Gen0400	simulated protein 0400
+gene0401	Gen0401	simulated protein 0401
+gene0402	Gen0402	simulated protein 0402
+gene0403	Imm0403	simulated immune signalling protein 0403
+gene0404	Gen0404	simulated protein 0404
+gene0405	Gen0405	simulated protein 0405
+gene0406	Gen0406	simulated protein 0406
+gene0407	Ccy0407	simulated cell cycle and DNA maintenance protein 0407
+gene0408	Gen0408	simulated protein 0408
+gene0409	Gen0409	simulated protein 0409
+gene0410	Gen0410	simulated protein 0410
+gene0411	Gen0411	simulated protein 0411
+gene0412	Gen0412	simulated protein 0412
+gene0413	Gen0413	simulated protein 0413
+gene0414	Gen0414	simulated protein 0414
+gene0415	Gen0415	simulated protein 0415
+gene0416	Ccy0416	simulated cell cycle and DNA maintenance protein 0416
+gene0417	Gen0417	simulated protein 0417
+gene0418	Gen0418	simulated protein 0418
+gene0419	Gen0419	simulated protein 0419
+gene0420	Mrc0420	simulated mitochondrial respiration protein 0420
+gene0421	Gen0421	simulated protein 0421
+gene0422	Gen0422	simulated protein 0422
+gene0423	Ccy0423	simulated cell cycle and DNA maintenance protein 0423
+gene0424	Gen0424	simulated protein 0424
+gene0425	Gen0425	simulated protein 0425
+gene0426	Mrc0426	simulated mitochondrial respiration protein 0426
+gene0427	Gen0427	simulated protein 0427
+gene0428	Gen0428	simulated protein 0428
+gene0429	Ccy0429	simulated cell cycle and DNA maintenance protein 0429
+gene0430	Gen0430	simulated protein 0430
+gene0431	Gen0431	simulated protein 0431
+gene0432	Gen0432	simulated protein 0432
+gene0433	Gen0433	simulated protein 0433
+gene0434	Gen0434	simulated protein 0434
+gene0435	Gen0435	simulated protein 0435
+gene0436	Gen0436	simulated protein 0436
+gene0437	Mrc0437	simulated mitochondrial respiration protein 0437
+gene0438	Gen0438	simulated protein 0438
+gene0439	Gen0439	simulated protein 0439
+gene0440	Gen0440	simulated protein 0440
+gene0441	Gen0441	simulated protein 0441
+gene0442	Nrn0442	simulated neuronal protein 0442
+gene0443	Nrn0443	simulated neuronal protein 0443
+gene0444	Gen0444	simulated protein 0444
+gene0445	Gen0445	simulated protein 0445
+gene0446	Mrc0446	simulated mitochondrial respiration protein 0446
+gene0447	Imm0447	simulated immune signalling protein 0447
+gene0448	Gen0448	simulated protein 0448
+gene0449	Nrn0449	simulated neuronal protein 0449
+gene0450	Gen0450	simulated protein 0450
+gene0451	Mrc0451	simulated mitochondrial respiration protein 0451
+gene0452	Gen0452	simulated protein 0452
+gene0453	Gen0453	simulated protein 0453
+gene0454	Gen0454	simulated protein 0454
+gene0455	Ccy0455	simulated cell cycle and DNA maintenance protein 0455
+gene0456	Gen0456	simulated protein 0456
+gene0457	Gen0457	simulated protein 0457
+gene0458	Ccy0458	simulated cell cycle and DNA maintenance protein 0458
+gene0459	Nrn0459	simulated neuronal protein 0459
+gene0460	Gen0460	simulated protein 0460
+gene0461	Gen0461	simulated protein 0461
+gene0462	Gen0462	simulated protein 0462
+gene0463	Gen0463	simulated protein 0463
+gene0464	Gen0464	simulated protein 0464
+gene0465	Gen0465	simulated protein 0465
+gene0466	Imm0466	simulated immune signalling protein 0466
+gene0467	Gen0467	simulated protein 0467
+gene0468	Gen0468	simulated protein 0468
+gene0469	Gen0469	simulated protein 0469
+gene0470	Ccy0470	simulated cell cycle and DNA maintenance protein 0470
+gene0471	Mrc0471	simulated mitochondrial respiration protein 0471
+gene0472	Gen0472	simulated protein 0472
+gene0473	Ccy0473	simulated cell cycle and DNA maintenance protein 0473
+gene0474	Gen0474	simulated protein 0474
+gene0475	Gen0475	simulated protein 0475
+gene0476	Gen0476	simulated protein 0476
+gene0477	Gen0477	simulated protein 0477
+gene0478	Gen0478	simulated protein 0478
+gene0479	Gen0479	simulated protein 0479
+gene0480	Gen0480	simulated protein 0480
+gene0481	Imm0481	simulated immune signalling protein 0481
+gene0482	Gen0482	simulated protein 0482
+gene0483	Gen0483	simulated protein 0483
+gene0484	Gen0484	simulated protein 0484
+gene0485	Gen0485	simulated protein 0485
+gene0486	Gen0486	simulated protein 0486
+gene0487	Imm0487	simulated immune signalling protein 0487
+gene0488	Gen0488	simulated protein 0488
+gene0489	Gen0489	simulated protein 0489
+gene0490	Gen0490	simulated protein 0490
+gene0491	Gen0491	simulated protein 0491
+gene0492	Gen0492	simulated protein 0492
+gene0493	Imm0493	simulated immune signalling protein 0493
+gene0494	Gen0494	simulated protein 0494
+gene0495	Gen0495	simulated protein 0495
+gene0496	Gen0496	simulated protein 0496
+gene0497	Gen0497	simulated protein 0497
+gene0498	Gen0498	simulated protein 0498
+gene0499	Gen0499	simulated protein 0499
+gene0500	Gen0500	simulated protein 0500
+gene0501	Gen0501	simulated protein 0501
+gene0502	Gen0502	simulated protein 0502
+gene0503	Gen0503	simulated protein 0503
+gene0504	Gen0504	simulated protein 0504
+gene0505	Imm0505	simulated immune signalling protein 0505
+gene0506	Gen0506	simulated protein 0506
+gene0507	Mrc0507	simulated mitochondrial respiration protein 0507
+gene0508	Gen0508	simulated protein 0508
+gene0509	Gen0509	simulated protein 0509
+gene0510	Gen0510	simulated protein 0510
+gene0511	Gen0511	simulated protein 0511
+gene0512	Nrn0512	simulated neuronal protein 0512
+gene0513	Gen0513	simulated protein 0513
+gene0514	Hsp0514	simulated heat shock protein 0514
+gene0515	Gen0515	simulated protein 0515
+gene0516	Gen0516	simulated protein 0516
+gene0517	Gen0517	simulated protein 0517
+gene0518	Gen0518	simulated protein 0518
+gene0519	Nrn0519	simulated neuronal protein 0519
+gene0520	Gen0520	simulated protein 0520
+gene0521	Gen0521	simulated protein 0521
+gene0522	Gen0522	simulated protein 0522
+gene0523	Gen0523	simulated protein 0523
+gene0524	Gen0524	simulated protein 0524
+gene0525	Gen0525	simulated protein 0525
+gene0526	Mrc0526	simulated mitochondrial respiration protein 0526
+gene0527	Gen0527	simulated protein 0527
+gene0528	Gen0528	simulated protein 0528
+gene0529	Gen0529	simulated protein 0529
+gene0530	Imm0530	simulated immune signalling protein 0530
+gene0531	Gen0531	simulated protein 0531
+gene0532	Gen0532	simulated protein 0532
+gene0533	Gen0533	simulated protein 0533
+gene0534	Gen0534	simulated protein 0534
+gene0535	Gen0535	simulated protein 0535
+gene0536	Gen0536	simulated protein 0536
+gene0537	Gen0537	simulated protein 0537
+gene0538	Gen0538	simulated protein 0538
+gene0539	Ccy0539	simulated cell cycle and DNA maintenance protein 0539
+gene0540	Gen0540	simulated protein 0540
+gene0541	Gen0541	simulated protein 0541
+gene0542	Gen0542	simulated protein 0542
+gene0543	Ccy0543	simulated cell cycle and DNA maintenance protein 0543
+gene0544	Gen0544	simulated protein 0544
+gene0545	Mrc0545	simulated mitochondrial respiration protein 0545
+gene0546	Gen0546	simulated protein 0546
+gene0547	Gen0547	simulated protein 0547
+gene0548	Ccy0548	simulated cell cycle and DNA maintenance protein 0548
+gene0549	Nrn0549	simulated neuronal protein 0549
+gene0550	Gen0550	simulated protein 0550
+gene0551	Gen0551	simulated protein 0551
+gene0552	Mrc0552	simulated mitochondrial respiration protein 0552
+gene0553	Gen0553	simulated protein 0553
+gene0554	Gen0554	simulated protein 0554
+gene0555	Gen0555	simulated protein 0555
+gene0556	Gen0556	simulated protein 0556
+gene0557	Gen0557	simulated protein 0557
+gene0558	Gen0558	simulated protein 0558
+gene0559	Gen0559	simulated protein 0559
+gene0560	Imm0560	simulated immune signalling protein 0560
+gene0561	Gen0561	simulated protein 0561
+gene0562	Gen0562	simulated protein 0562
+gene0563	Nrn0563	simulated neuronal protein 0563
+gene0564	Gen0564	simulated protein 0564
+gene0565	Nrn0565	simulated neuronal protein 0565
+gene0566	Gen0566	simulated protein 0566
+gene0567	Gen0567	simulated protein 0567
+gene0568	Gen0568	simulated protein 0568
+gene0569	Gen0569	simulated protein 0569
+gene0570	Gen0570	simulated protein 0570
+gene0571	Gen0571	simulated protein 0571
+gene0572	Gen0572	simulated protein 0572
+gene0573	Gen0573	simulated protein 0573
+gene0574	Nrn0574	simulated neuronal protein 0574
+gene0575	Hsp0575	simulated heat shock protein 0575
+gene0576	Nrn0576	simulated neuronal protein 0576
+gene0577	Ccy0577	simulated cell cycle and DNA maintenance protein 0577
+gene0578	Gen0578	simulated protein 0578
+gene0579	Gen0579	simulated protein 0579
+gene0580	Gen0580	simulated protein 0580
+gene0581	Mrc0581	simulated mitochondrial respiration protein 0581
+gene0582	Gen0582	simulated protein 0582
+gene0583	Gen0583	simulated protein 0583
+gene0584	Gen0584	simulated protein 0584
+gene0585	Gen0585	simulated protein 0585
+gene0586	Gen0586	simulated protein 0586
+gene0587	Gen0587	simulated protein 0587
+gene0588	Gen0588	simulated protein 0588
+gene0589	Ccy0589	simulated cell cycle and DNA maintenance protein 0589
+gene0590	Hsp0590	simulated heat shock protein 0590
+gene0591	Gen0591	simulated protein 0591
+gene0592	Gen0592	simulated protein 0592
+gene0593	Gen0593	simulated protein 0593
+gene0594	Gen0594	simulated protein 0594
+gene0595	Gen0595	simulated protein 0595
+gene0596	Gen0596	simulated protein 0596
+gene0597	Gen0597	simulated protein 0597
+gene0598	Gen0598	simulated protein 0598
+gene0599	Gen0599	simulated protein 0599
+gene0600	Gen0600	simulated protein 0600
+gene0601	Ccy0601	simulated cell cycle and DNA maintenance protein 0601
+gene0602	Gen0602	simulated protein 0602
+gene0603	Gen0603	simulated protein 0603
+gene0604	Gen0604	simulated protein 0604
+gene0605	Gen0605	simulated protein 0605
+gene0606	Imm0606	simulated immune signalling protein 0606
+gene0607	Gen0607	simulated protein 0607
+gene0608	Gen0608	simulated protein 0608
+gene0609	Gen0609	simulated protein 0609
+gene0610	Gen0610	simulated protein 0610
+gene0611	Gen0611	simulated protein 0611
+gene0612	Nrn0612	simulated neuronal protein 0612
+gene0613	Gen0613	simulated protein 0613
+gene0614	Gen0614	simulated protein 0614
+gene0615	Gen0615	simulated protein 0615
+gene0616	Gen0616	simulated protein 0616
+gene0617	Gen0617	simulated protein 0617
+gene0618	Gen0618	simulated protein 0618
+gene0619	Gen0619	simulated protein 0619
+gene0620	Imm0620	simulated immune signalling protein 0620
+gene0621	Gen0621	simulated protein 0621
+gene0622	Nrn0622	simulated neuronal protein 0622
+gene0623	Gen0623	simulated protein 0623
+gene0624	Gen0624	simulated protein 0624
+gene0625	Gen0625	simulated protein 0625
+gene0626	Nrn0626	simulated neuronal protein 0626
+gene0627	Gen0627	simulated protein 0627
+gene0628	Nrn0628	simulated neuronal protein 0628
+gene0629	Gen0629	simulated protein 0629
+gene0630	Gen0630	simulated protein 0630
+gene0631	Nrn0631	simulated neuronal protein 0631
+gene0632	Gen0632	simulated protein 0632
+gene0633	Nrn0633	simulated neuronal protein 0633
+gene0634	Gen0634	simulated protein 0634
+gene0635	Gen0635	simulated protein 0635
+gene0636	Gen0636	simulated protein 0636
+gene0637	Gen0637	simulated protein 0637
+gene0638	Gen0638	simulated protein 0638
+gene0639	Gen0639	simulated protein 0639
+gene0640	Gen0640	simulated protein 0640
+gene0641	Gen0641	simulated protein 0641
+gene0642	Gen0642	simulated protein 0642
+gene0643	Gen0643	simulated protein 0643
+gene0644	Gen0644	simulated protein 0644
+gene0645	Gen0645	simulated protein 0645
+gene0646	Gen0646	simulated protein 0646
+gene0647	Gen0647	simulated protein 0647
+gene0648	Gen0648	simulated protein 0648
+gene0649	Gen0649	simulated protein 0649
+gene0650	Gen0650	simulated protein 0650
+gene0651	Gen0651	simulated protein 0651
+gene0652	Gen0652	simulated protein 0652
+gene0653	Hsp0653	simulated heat shock protein 0653
+gene0654	Gen0654	simulated protein 0654
+gene0655	Gen0655	simulated protein 0655
+gene0656	Ccy0656	simulated cell cycle and DNA maintenance protein 0656
+gene0657	Gen0657	simulated protein 0657
+gene0658	Gen0658	simulated protein 0658
+gene0659	Gen0659	simulated protein 0659
+gene0660	Gen0660	simulated protein 0660
+gene0661	Gen0661	simulated protein 0661
+gene0662	Imm0662	simulated immune signalling protein 0662
+gene0663	Ccy0663	simulated cell cycle and DNA maintenance protein 0663
+gene0664	Gen0664	simulated protein 0664
+gene0665	Ccy0665	simulated cell cycle and DNA maintenance protein 0665
+gene0666	Gen0666	simulated protein 0666
+gene0667	Gen0667	simulated protein 0667
+gene0668	Gen0668	simulated protein 0668
+gene0669	Imm0669	simulated immune signalling protein 0669
+gene0670	Gen0670	simulated protein 0670
+gene0671	Gen0671	simulated protein 0671
+gene0672	Imm0672	simulated immune signalling protein 0672
+gene0673	Gen0673	simulated protein 0673
+gene0674	Gen0674	simulated protein 0674
+gene0675	Nrn0675	simulated neuronal protein 0675
+gene0676	Mrc0676	simulated mitochondrial respiration protein 0676
+gene0677	Mrc0677	simulated mitochondrial respiration protein 0677
+gene0678	Gen0678	simulated protein 0678
+gene0679	Gen0679	simulated protein 0679
+gene0680	Nrn0680	simulated neuronal protein 0680
+gene0681	Ccy0681	simulated cell cycle and DNA maintenance protein 0681
+gene0682	Gen0682	simulated protein 0682
+gene0683	Gen0683	simulated protein 0683
+gene0684	Ccy0684	simulated cell cycle and DNA maintenance protein 0684
+gene0685	Gen0685	simulated protein 0685
+gene0686	Gen0686	simulated protein 0686
+gene0687	Nrn0687	simulated neuronal protein 0687
+gene0688	Gen0688	simulated protein 0688
+gene0689	Gen0689	simulated protein 0689
+gene0690	Gen0690	simulated protein 0690
+gene0691	Gen0691	simulated protein 0691
+gene0692	Mrc0692	simulated mitochondrial respiration protein 0692
+gene0693	Nrn0693	simulated neuronal protein 0693
+gene0694	Gen0694	simulated protein 0694
+gene0695	Gen0695	simulated protein 0695
+gene0696	Gen0696	simulated protein 0696
+gene0697	Gen0697	simulated protein 0697
+gene0698	Ccy0698	simulated cell cycle and DNA maintenance protein 0698
+gene0699	Gen0699	simulated protein 0699
+gene0700	Gen0700	simulated protein 0700
+gene0701	Gen0701	simulated protein 0701
+gene0702	Gen0702	simulated protein 0702
+gene0703	Gen0703	simulated protein 0703
+gene0704	Gen0704	simulated protein 0704
+gene0705	Nrn0705	simulated neuronal protein 0705
+gene0706	Gen0706	simulated protein 0706
+gene0707	Gen0707	simulated protein 0707
+gene0708	Gen0708	simulated protein 0708
+gene0709	Gen0709	simulated protein 0709
+gene0710	Gen0710	simulated protein 0710
+gene0711	Gen0711	simulated protein 0711
+gene0712	Gen0712	simulated protein 0712
+gene0713	Gen0713	simulated protein 0713
+gene0714	Gen0714	simulated protein 0714
+gene0715	Gen0715	simulated protein 0715
+gene0716	Ccy0716	simulated cell cycle and DNA maintenance protein 0716
+gene0717	Gen0717	simulated protein 0717
+gene0718	Gen0718	simulated protein 0718
+gene0719	Gen0719	simulated protein 0719
+gene0720	Nrn0720	simulated neuronal protein 0720
+gene0721	Gen0721	simulated protein 0721
+gene0722	Hsp0722	simulated heat shock protein 0722
+gene0723	Gen0723	simulated protein 0723
+gene0724	Gen0724	simulated protein 0724
+gene0725	Ccy0725	simulated cell cycle and DNA maintenance protein 0725
+gene0726	Imm0726	simulated immune signalling protein 0726
+gene0727	Gen0727	simulated protein 0727
+gene0728	Ccy0728	simulated cell cycle and DNA maintenance protein 0728
+gene0729	Imm0729	simulated immune signalling protein 0729
+gene0730	Gen0730	simulated protein 0730
+gene0731	Gen0731	simulated protein 0731
+gene0732	Gen0732	simulated protein 0732
+gene0733	Gen0733	simulated protein 0733
+gene0734	Gen0734	simulated protein 0734
+gene0735	Nrn0735	simulated neuronal protein 0735
+gene0736	Gen0736	simulated protein 0736
+gene0737	Gen0737	simulated protein 0737
+gene0738	Nrn0738	simulated neuronal protein 0738
+gene0739	Nrn0739	simulated neuronal protein 0739
+gene0740	Gen0740	simulated protein 0740
+gene0741	Gen0741	simulated protein 0741
+gene0742	Gen0742	simulated protein 0742
+gene0743	Gen0743	simulated protein 0743
+gene0744	Nrn0744	simulated neuronal protein 0744
+gene0745	Gen0745	simulated protein 0745
+gene0746	Imm0746	simulated immune signalling protein 0746
+gene0747	Gen0747	simulated protein 0747
+gene0748	Gen0748	simulated protein 0748
+gene0749	Gen0749	simulated protein 0749
+gene0750	Gen0750	simulated protein 0750
+gene0751	Gen0751	simulated protein 0751
+gene0752	Gen0752	simulated protein 0752
+gene0753	Gen0753	simulated protein 0753
+gene0754	Gen0754	simulated protein 0754
+gene0755	Gen0755	simulated protein 0755
+gene0756	Gen0756	simulated protein 0756
+gene0757	Gen0757	simulated protein 0757
+gene0758	Gen0758	simulated protein 0758
+gene0759	Imm0759	simulated immune signalling protein 0759
+gene0760	Nrn0760	simulated neuronal protein 0760
+gene0761	Gen0761	simulated protein 0761
+gene0762	Gen0762	simulated protein 0762
+gene0763	Gen0763	simulated protein 0763
+gene0764	Gen0764	simulated protein 0764
+gene0765	Mrc0765	simulated mitochondrial respiration protein 0765
+gene0766	Nrn0766	simulated neuronal protein 0766
+gene0767	Gen0767	simulated protein 0767
+gene0768	Gen0768	simulated protein 0768
+gene0769	Gen0769	simulated protein 0769
+gene0770	Gen0770	simulated protein 0770
+gene0771	Mrc0771	simulated mitochondrial respiration protein 0771
+gene0772	Gen0772	simulated protein 0772
+gene0773	Gen0773	simulated protein 0773
+gene0774	Nrn0774	simulated neuronal protein 0774
+gene0775	Gen0775	simulated protein 0775
+gene0776	Nrn0776	simulated neuronal protein 0776
+gene0777	Ccy0777	simulated cell cycle and DNA maintenance protein 0777
+gene0778	Gen0778	simulated protein 0778
+gene0779	Gen0779	simulated protein 0779
+gene0780	Mrc0780	simulated mitochondrial respiration protein 0780
+gene0781	Gen0781	simulated protein 0781
+gene0782	Ccy0782	simulated cell cycle and DNA maintenance protein 0782
+gene0783	Ccy0783	simulated cell cycle and DNA maintenance protein 0783
+gene0784	Gen0784	simulated protein 0784
+gene0785	Gen0785	simulated protein 0785
+gene0786	Gen0786	simulated protein 0786
+gene0787	Gen0787	simulated protein 0787
+gene0788	Gen0788	simulated protein 0788
+gene0789	Ccy0789	simulated cell cycle and DNA maintenance protein 0789
+gene0790	Gen0790	simulated protein 0790
+gene0791	Gen0791	simulated protein 0791
+gene0792	Gen0792	simulated protein 0792
+gene0793	Gen0793	simulated protein 0793
+gene0794	Nrn0794	simulated neuronal protein 0794
+gene0795	Gen0795	simulated protein 0795
+gene0796	Gen0796	simulated protein 0796
+gene0797	Gen0797	simulated protein 0797
+gene0798	Imm0798	simulated immune signalling protein 0798
+gene0799	Gen0799	simulated protein 0799
+gene0800	Gen0800	simulated protein 0800
+gene0801	Nrn0801	simulated neuronal protein 0801
+gene0802	Gen0802	simulated protein 0802
+gene0803	Imm0803	simulated immune signalling protein 0803
+gene0804	Ccy0804	simulated cell cycle and DNA maintenance protein 0804
+gene0805	Imm0805	simulated immune signalling protein 0805
+gene0806	Nrn0806	simulated neuronal protein 0806
+gene0807	Gen0807	simulated protein 0807
+gene0808	Gen0808	simulated protein 0808
+gene0809	Gen0809	simulated protein 0809
+gene0810	Gen0810	simulated protein 0810
+gene0811	Gen0811	simulated protein 0811
+gene0812	Nrn0812	simulated neuronal protein 0812
+gene0813	Gen0813	simulated protein 0813
+gene0814	Gen0814	simulated protein 0814
+gene0815	Ccy0815	simulated cell cycle and DNA maintenance protein 0815
+gene0816	Gen0816	simulated protein 0816
+gene0817	Gen0817	simulated protein 0817
+gene0818	Gen0818	simulated protein 0818
+gene0819	Gen0819	simulated protein 0819
+gene0820	Gen0820	simulated protein 0820
+gene0821	Nrn0821	simulated neuronal protein 0821
+gene0822	Gen0822	simulated protein 0822
+gene0823	Gen0823	simulated protein 0823
+gene0824	Gen0824	simulated protein 0824
+gene0825	Gen0825	simulated protein 0825
+gene0826	Gen0826	simulated protein 0826
+gene0827	Gen0827	simulated protein 0827
+gene0828	Hsp0828	simulated heat shock protein 0828
+gene0829	Gen0829	simulated protein 0829
+gene0830	Gen0830	simulated protein 0830
+gene0831	Gen0831	simulated protein 0831
+gene0832	Ccy0832	simulated cell cycle and DNA maintenance protein 0832
+gene0833	Gen0833	simulated protein 0833
+gene0834	Gen0834	simulated protein 0834
+gene0835	Gen0835	simulated protein 0835
+gene0836	Gen0836	simulated protein 0836
+gene0837	Gen0837	simulated protein 0837
+gene0838	Nrn0838	simulated neuronal protein 0838
+gene0839	Gen0839	simulated protein 0839
+gene0840	Gen0840	simulated protein 0840
+gene0841	Gen0841	simulated protein 0841
+gene0842	Gen0842	simulated protein 0842
+gene0843	Gen0843	simulated protein 0843
+gene0844	Gen0844	simulated protein 0844
+gene0845	Gen0845	simulated protein 0845
+gene0846	Gen0846	simulated protein 0846
+gene0847	Gen0847	simulated protein 0847
+gene0848	Mrc0848	simulated mitochondrial respiration protein 0848
+gene0849	Gen0849	simulated protein 0849
+gene0850	Gen0850	simulated protein 0850
+gene0851	Mrc0851	simulated mitochondrial respiration protein 0851
+gene0852	Gen0852	simulated protein 0852
+gene0853	Gen0853	simulated protein 0853
+gene0854	Gen0854	simulated protein 0854
+gene0855	Gen0855	simulated protein 0855
+gene0856	Gen0856	simulated protein 0856
+gene0857	Gen0857	simulated protein 0857
+gene0858	Gen0858	simulated protein 0858
+gene0859	Mrc0859	simulated mitochondrial respiration protein 0859
+gene0860	Imm0860	simulated immune signalling protein 0860
+gene0861	Gen0861	simulated protein 0861
+gene0862	Gen0862	simulated protein 0862
+gene0863	Mrc0863	simulated mitochondrial respiration protein 0863
+gene0864	Gen0864	simulated protein 0864
+gene0865	Ccy0865	simulated cell cycle and DNA maintenance protein 0865
+gene0866	Gen0866	simulated protein 0866
+gene0867	Gen0867	simulated protein 0867
+gene0868	Gen0868	simulated protein 0868
+gene0869	Ccy0869	simulated cell cycle and DNA maintenance protein 0869
+gene0870	Gen0870	simulated protein 0870
+gene0871	Gen0871	simulated protein 0871
+gene0872	Imm0872	simulated immune signalling protein 0872
+gene0873	Gen0873	simulated protein 0873
+gene0874	Gen0874	simulated protein 0874
+gene0875	Gen0875	simulated protein 0875
+gene0876	Gen0876	simulated protein 0876
+gene0877	Ccy0877	simulated cell cycle and DNA maintenance protein 0877
+gene0878	Gen0878	simulated protein 0878
+gene0879	Ccy0879	simulated cell cycle and DNA maintenance protein 0879
+gene0880	Gen0880	simulated protein 0880
+gene0881	Gen0881	simulated protein 0881
+gene0882	Nrn0882	simulated neuronal protein 0882
+gene0883	Gen0883	simulated protein 0883
+gene0884	Gen0884	simulated protein 0884
+gene0885	Gen0885	simulated protein 0885
+gene0886	Gen0886	simulated protein 0886
+gene0887	Gen0887	simulated protein 0887
+gene0888	Gen0888	simulated protein 0888
+gene0889	Gen0889	simulated protein 0889
+gene0890	Gen0890	simulated protein 0890
+gene0891	Gen0891	simulated protein 0891
+gene0892	Gen0892	simulated protein 0892
+gene0893	Gen0893	simulated protein 0893
+gene0894	Gen0894	simulated protein 0894
+gene0895	Gen0895	simulated protein 0895
+gene0896	Gen0896	simulated protein 0896
+gene0897	Gen0897	simulated protein 0897
+gene0898	Gen0898	simulated protein 0898
+gene0899	Gen0899	simulated protein 0899
+gene0900	Gen0900	simulated protein 0900
+gene0901	Gen0901	simulated protein 0901
+gene0902	Nrn0902	simulated neuronal protein 0902
+gene0903	Ccy0903	simulated cell cycle and DNA maintenance protein 0903
+gene0904	Gen0904	simulated protein 0904
+gene0905	Gen0905	simulated protein 0905
+gene0906	Gen0906	simulated protein 0906
+gene0907	Gen0907	simulated protein 0907
+gene0908	Gen0908	simulated protein 0908
+gene0909	Gen0909	simulated protein 0909
+gene0910	Gen0910	simulated protein 0910
+gene0911	Mrc0911	simulated mitochondrial respiration protein 0911
+gene0912	Gen0912	simulated protein 0912
+gene0913	Gen0913	simulated protein 0913
+gene0914	Gen0914	simulated protein 0914
+gene0915	Gen0915	simulated protein 0915
+gene0916	Gen0916	simulated protein 0916
+gene0917	Gen0917	simulated protein 0917
+gene0918	Gen0918	simulated protein 0918
+gene0919	Gen0919	simulated protein 0919
+gene0920	Gen0920	simulated protein 0920
+gene0921	Gen0921	simulated protein 0921
+gene0922	Ccy0922	simulated cell cycle and DNA maintenance protein 0922
+gene0923	Gen0923	simulated protein 0923
+gene0924	Gen0924	simulated protein 0924
+gene0925	Gen0925	simulated protein 0925
+gene0926	Gen0926	simulated protein 0926
+gene0927	Gen0927	simulated protein 0927
+gene0928	Gen0928	simulated protein 0928
+gene0929	Gen0929	simulated protein 0929
+gene0930	Gen0930	simulated protein 0930
+gene0931	Gen0931	simulated protein 0931
+gene0932	Gen0932	simulated protein 0932
+gene0933	Gen0933	simulated protein 0933
+gene0934	Gen0934	simulated protein 0934
+gene0935	Gen0935	simulated protein 0935
+gene0936	Gen0936	simulated protein 0936
+gene0937	Nrn0937	simulated neuronal protein 0937
+gene0938	Gen0938	simulated protein 0938
+gene0939	Gen0939	simulated protein 0939
+gene0940	Gen0940	simulated protein 0940
+gene0941	Gen0941	simulated protein 0941
+gene0942	Hsp0942	simulated heat shock protein 0942
+gene0943	Gen0943	simulated protein 0943
+gene0944	Nrn0944	simulated neuronal protein 0944
+gene0945	Gen0945	simulated protein 0945
+gene0946	Gen0946	simulated protein 0946
+gene0947	Gen0947	simulated protein 0947
+gene0948	Mrc0948	simulated mitochondrial respiration protein 0948
+gene0949	Mrc0949	simulated mitochondrial respiration protein 0949
+gene0950	Gen0950	simulated protein 0950
+gene0951	Gen0951	simulated protein 0951
+gene0952	Gen0952	simulated protein 0952
+gene0953	Gen0953	simulated protein 0953
+gene0954	Gen0954	simulated protein 0954
+gene0955	Gen0955	simulated protein 0955
+gene0956	Gen0956	simulated protein 0956
+gene0957	Gen0957	simulated protein 0957
+gene0958	Gen0958	simulated protein 0958
+gene0959	Mrc0959	simulated mitochondrial respiration protein 0959
+gene0960	Gen0960	simulated protein 0960
+gene0961	Ccy0961	simulated cell cycle and DNA maintenance protein 0961
+gene0962	Gen0962	simulated protein 0962
+gene0963	Gen0963	simulated protein 0963
+gene0964	Gen0964	simulated protein 0964
+gene0965	Gen0965	simulated protein 0965
+gene0966	Gen0966	simulated protein 0966
+gene0967	Gen0967	simulated protein 0967
+gene0968	Gen0968	simulated protein 0968
+gene0969	Mrc0969	simulated mitochondrial respiration protein 0969
+gene0970	Gen0970	simulated protein 0970
+gene0971	Gen0971	simulated protein 0971
+gene0972	Gen0972	simulated protein 0972
+gene0973	Gen0973	simulated protein 0973
+gene0974	Nrn0974	simulated neuronal protein 0974
+gene0975	Gen0975	simulated protein 0975
+gene0976	Gen0976	simulated protein 0976
+gene0977	Gen0977	simulated protein 0977
+gene0978	Gen0978	simulated protein 0978
+gene0979	Hsp0979	simulated heat shock protein 0979
+gene0980	Gen0980	simulated protein 0980
+gene0981	Gen0981	simulated protein 0981
+gene0982	Nrn0982	simulated neuronal protein 0982
+gene0983	Nrn0983	simulated neuronal protein 0983
+gene0984	Gen0984	simulated protein 0984
+gene0985	Gen0985	simulated protein 0985
+gene0986	Gen0986	simulated protein 0986
+gene0987	Gen0987	simulated protein 0987
+gene0988	Ccy0988	simulated cell cycle and DNA maintenance protein 0988
+gene0989	Gen0989	simulated protein 0989
+gene0990	Gen0990	simulated protein 0990
+gene0991	Gen0991	simulated protein 0991
+gene0992	Gen0992	simulated protein 0992
+gene0993	Imm0993	simulated immune signalling protein 0993
+gene0994	Gen0994	simulated protein 0994
+gene0995	Nrn0995	simulated neuronal protein 0995
+gene0996	Gen0996	simulated protein 0996
+gene0997	Imm0997	simulated immune signalling protein 0997
+gene0998	Imm0998	simulated immune signalling protein 0998
+gene0999	Imm0999	simulated immune signalling protein 0999
+gene1000	Imm1000	simulated immune signalling protein 1000
+gene1001	Gen1001	simulated protein 1001
+gene1002	Gen1002	simulated protein 1002
+gene1003	Gen1003	simulated protein 1003
+gene1004	Mrc1004	simulated mitochondrial respiration protein 1004
+gene1005	Gen1005	simulated protein 1005
+gene1006	Gen1006	simulated protein 1006
+gene1007	Gen1007	simulated protein 1007
+gene1008	Ccy1008	simulated cell cycle and DNA maintenance protein 1008
+gene1009	Ccy1009	simulated cell cycle and DNA maintenance protein 1009
+gene1010	Gen1010	simulated protein 1010
+gene1011	Gen1011	simulated protein 1011
+gene1012	Gen1012	simulated protein 1012
+gene1013	Gen1013	simulated protein 1013
+gene1014	Mrc1014	simulated mitochondrial respiration protein 1014
+gene1015	Gen1015	simulated protein 1015
+gene1016	Gen1016	simulated protein 1016
+gene1017	Gen1017	simulated protein 1017
+gene1018	Gen1018	simulated protein 1018
+gene1019	Gen1019	simulated protein 1019
+gene1020	Gen1020	simulated protein 1020
+gene1021	Mrc1021	simulated mitochondrial respiration protein 1021
+gene1022	Gen1022	simulated protein 1022
+gene1023	Mrc1023	simulated mitochondrial respiration protein 1023
+gene1024	Imm1024	simulated immune signalling protein 1024
+gene1025	Gen1025	simulated protein 1025
+gene1026	Ccy1026	simulated cell cycle and DNA maintenance protein 1026
+gene1027	Gen1027	simulated protein 1027
+gene1028	Imm1028	simulated immune signalling protein 1028
+gene1029	Gen1029	simulated protein 1029
+gene1030	Gen1030	simulated protein 1030
+gene1031	Gen1031	simulated protein 1031
+gene1032	Gen1032	simulated protein 1032
+gene1033	Imm1033	simulated immune signalling protein 1033
+gene1034	Gen1034	simulated protein 1034
+gene1035	Gen1035	simulated protein 1035
+gene1036	Gen1036	simulated protein 1036
+gene1037	Gen1037	simulated protein 1037
+gene1038	Gen1038	simulated protein 1038
+gene1039	Imm1039	simulated immune signalling protein 1039
+gene1040	Gen1040	simulated protein 1040
+gene1041	Nrn1041	simulated neuronal protein 1041
+gene1042	Gen1042	simulated protein 1042
+gene1043	Gen1043	simulated protein 1043
+gene1044	Ccy1044	simulated cell cycle and DNA maintenance protein 1044
+gene1045	Gen1045	simulated protein 1045
+gene1046	Nrn1046	simulated neuronal protein 1046
+gene1047	Ccy1047	simulated cell cycle and DNA maintenance protein 1047
+gene1048	Gen1048	simulated protein 1048
+gene1049	Gen1049	simulated protein 1049
+gene1050	Gen1050	simulated protein 1050
+gene1051	Gen1051	simulated protein 1051
+gene1052	Gen1052	simulated protein 1052
+gene1053	Gen1053	simulated protein 1053
+gene1054	Ccy1054	simulated cell cycle and DNA maintenance protein 1054
+gene1055	Imm1055	simulated immune signalling protein 1055
+gene1056	Gen1056	simulated protein 1056
+gene1057	Gen1057	simulated protein 1057
+gene1058	Mrc1058	simulated mitochondrial respiration protein 1058
+gene1059	Gen1059	simulated protein 1059
+gene1060	Gen1060	simulated protein 1060
+gene1061	Gen1061	simulated protein 1061
+gene1062	Gen1062	simulated protein 1062
+gene1063	Gen1063	simulated protein 1063
+gene1064	Gen1064	simulated protein 1064
+gene1065	Gen1065	simulated protein 1065
+gene1066	Gen1066	simulated protein 1066
+gene1067	Ccy1067	simulated cell cycle and DNA maintenance protein 1067
+gene1068	Gen1068	simulated protein 1068
+gene1069	Gen1069	simulated protein 1069
+gene1070	Imm1070	simulated immune signalling protein 1070
+gene1071	Gen1071	simulated protein 1071
+gene1072	Imm1072	simulated immune signalling protein 1072
+gene1073	Mrc1073	simulated mitochondrial respiration protein 1073
+gene1074	Gen1074	simulated protein 1074
+gene1075	Gen1075	simulated protein 1075
+gene1076	Imm1076	simulated immune signalling protein 1076
+gene1077	Gen1077	simulated protein 1077
+gene1078	Gen1078	simulated protein 1078
+gene1079	Ccy1079	simulated cell cycle and DNA maintenance protein 1079
+gene1080	Gen1080	simulated protein 1080
+gene1081	Gen1081	simulated protein 1081
+gene1082	Imm1082	simulated immune signalling protein 1082
+gene1083	Nrn1083	simulated neuronal protein 1083
+gene1084	Ccy1084	simulated cell cycle and DNA maintenance protein 1084
+gene1085	Gen1085	simulated protein 1085
+gene1086	Gen1086	simulated protein 1086
+gene1087	Gen1087	simulated protein 1087
+gene1088	Gen1088	simulated protein 1088
+gene1089	Gen1089	simulated protein 1089
+gene1090	Gen1090	simulated protein 1090
+gene1091	Gen1091	simulated protein 1091
+gene1092	Gen1092	simulated protein 1092
+gene1093	Gen1093	simulated protein 1093
+gene1094	Gen1094	simulated protein 1094
+gene1095	Nrn1095	simulated neuronal protein 1095
+gene1096	Gen1096	simulated protein 1096
+gene1097	Gen1097	simulated protein 1097
+gene1098	Gen1098	simulated protein 1098
+gene1099	Nrn1099	simulated neuronal protein 1099
+gene1100	Gen1100	simulated protein 1100
+gene1101	Ccy1101	simulated cell cycle and DNA maintenance protein 1101
+gene1102	Gen1102	simulated protein 1102
+gene1103	Ccy1103	simulated cell cycle and DNA maintenance protein 1103
+gene1104	Gen1104	simulated protein 1104
+gene1105	Gen1105	simulated protein 1105
+gene1106	Gen1106	simulated protein 1106
+gene1107	Gen1107	simulated protein 1107
+gene1108	Ccy1108	simulated cell cycle and DNA maintenance protein 1108
+gene1109	Nrn1109	simulated neuronal protein 1109
+gene1110	Ccy1110	simulated cell cycle and DNA maintenance protein 1110
+gene1111	Gen1111	simulated protein 1111
+gene1112	Gen1112	simulated protein 1112
+gene1113	Ccy1113	simulated cell cycle and DNA maintenance protein 1113
+gene1114	Gen1114	simulated protein 1114
+gene1115	Imm1115	simulated immune signalling protein 1115
+gene1116	Gen1116	simulated protein 1116
+gene1117	Gen1117	simulated protein 1117
+gene1118	Gen1118	simulated protein 1118
+gene1119	Gen1119	simulated protein 1119
+gene1120	Gen1120	simulated protein 1120
+gene1121	Gen1121	simulated protein 1121
+gene1122	Nrn1122	simulated neuronal protein 1122
+gene1123	Gen1123	simulated protein 1123
+gene1124	Gen1124	simulated protein 1124
+gene1125	Gen1125	simulated protein 1125
+gene1126	Nrn1126	simulated neuronal protein 1126
+gene1127	Gen1127	simulated protein 1127
+gene1128	Gen1128	simulated protein 1128
+gene1129	Gen1129	simulated protein 1129
+gene1130	Gen1130	simulated protein 1130
+gene1131	Gen1131	simulated protein 1131
+gene1132	Gen1132	simulated protein 1132
+gene1133	Nrn1133	simulated neuronal protein 1133
+gene1134	Nrn1134	simulated neuronal protein 1134
+gene1135	Gen1135	simulated protein 1135
+gene1136	Gen1136	simulated protein 1136
+gene1137	Imm1137	simulated immune signalling protein 1137
+gene1138	Gen1138	simulated protein 1138
+gene1139	Gen1139	simulated protein 1139
+gene1140	Nrn1140	simulated neuronal protein 1140
+gene1141	Nrn1141	simulated neuronal protein 1141
+gene1142	Ccy1142	simulated cell cycle and DNA maintenance protein 1142
+gene1143	Gen1143	simulated protein 1143
+gene1144	Gen1144	simulated protein 1144
+gene1145	Gen1145	simulated protein 1145
+gene1146	Gen1146	simulated protein 1146
+gene1147	Gen1147	simulated protein 1147
+gene1148	Gen1148	simulated protein 1148
+gene1149	Imm1149	simulated immune signalling protein 1149
+gene1150	Gen1150	simulated protein 1150
+gene1151	Gen1151	simulated protein 1151
+gene1152	Imm1152	simulated immune signalling protein 1152
+gene1153	Gen1153	simulated protein 1153
+gene1154	Nrn1154	simulated neuronal protein 1154
+gene1155	Gen1155	simulated protein 1155
+gene1156	Gen1156	simulated protein 1156
+gene1157	Gen1157	simulated protein 1157
+gene1158	Gen1158	simulated protein 1158
+gene1159	Mrc1159	simulated mitochondrial respiration protein 1159
+gene1160	Imm1160	simulated immune signalling protein 1160
+gene1161	Gen1161	simulated protein 1161
+gene1162	Gen1162	simulated protein 1162
+gene1163	Gen1163	simulated protein 1163
+gene1164	Gen1164	simulated protein 1164
+gene1165	Gen1165	simulated protein 1165
+gene1166	Gen1166	simulated protein 1166
+gene1167	Gen1167	simulated protein 1167
+gene1168	Mrc1168	simulated mitochondrial respiration protein 1168
+gene1169	Gen1169	simulated protein 1169
+gene1170	Gen1170	simulated protein 1170
+gene1171	Gen1171	simulated protein 1171
+gene1172	Gen1172	simulated protein 1172
+gene1173	Gen1173	simulated protein 1173
+gene1174	Gen1174	simulated protein 1174
+gene1175	Gen1175	simulated protein 1175
+gene1176	Gen1176	simulated protein 1176
+gene1177	Gen1177	simulated protein 1177
+gene1178	Gen1178	simulated protein 1178
+gene1179	Hsp1179	simulated heat shock protein 1179
+gene1180	Gen1180	simulated protein 1180
+gene1181	Gen1181	simulated protein 1181
+gene1182	Gen1182	simulated protein 1182
+gene1183	Gen1183	simulated protein 1183
+gene1184	Gen1184	simulated protein 1184
+gene1185	Gen1185	simulated protein 1185
+gene1186	Gen1186	simulated protein 1186
+gene1187	Gen1187	simulated protein 1187
+gene1188	Gen1188	simulated protein 1188
+gene1189	Gen1189	simulated protein 1189
+gene1190	Gen1190	simulated protein 1190
+gene1191	Gen1191	simulated protein 1191
+gene1192	Gen1192	simulated protein 1192
+gene1193	Gen1193	simulated protein 1193
+gene1194	Gen1194	simulated protein 1194
+gene1195	Gen1195	simulated protein 1195
+gene1196	Gen1196	simulated protein 1196
+gene1197	Gen1197	simulated protein 1197
+gene1198	Ccy1198	simulated cell cycle and DNA maintenance protein 1198
+gene1199	Nrn1199	simulated neuronal protein 1199
+gene1200	Gen1200	simulated protein 1200
+gene1201	Imm1201	simulated immune signalling protein 1201
+gene1202	Gen1202	simulated protein 1202
+gene1203	Gen1203	simulated protein 1203
+gene1204	Gen1204	simulated protein 1204
+gene1205	Gen1205	simulated protein 1205
+gene1206	Gen1206	simulated protein 1206
+gene1207	Gen1207	simulated protein 1207
+gene1208	Gen1208	simulated protein 1208
+gene1209	Gen1209	simulated protein 1209
+gene1210	Gen1210	simulated protein 1210
+gene1211	Gen1211	simulated protein 1211
+gene1212	Imm1212	simulated immune signalling protein 1212
+gene1213	Ccy1213	simulated cell cycle and DNA maintenance protein 1213
+gene1214	Gen1214	simulated protein 1214
+gene1215	Gen1215	simulated protein 1215
+gene1216	Gen1216	simulated protein 1216
+gene1217	Hsp1217	simulated heat shock protein 1217
+gene1218	Gen1218	simulated protein 1218
+gene1219	Gen1219	simulated protein 1219
+gene1220	Gen1220	simulated protein 1220
+gene1221	Gen1221	simulated protein 1221
+gene1222	Gen1222	simulated protein 1222
+gene1223	Imm1223	simulated immune signalling protein 1223
+gene1224	Gen1224	simulated protein 1224
+gene1225	Gen1225	simulated protein 1225
+gene1226	Gen1226	simulated protein 1226
+gene1227	Gen1227	simulated protein 1227
+gene1228	Gen1228	simulated protein 1228
+gene1229	Gen1229	simulated protein 1229
+gene1230	Mrc1230	simulated mitochondrial respiration protein 1230
+gene1231	Gen1231	simulated protein 1231
+gene1232	Gen1232	simulated protein 1232
+gene1233	Gen1233	simulated protein 1233
+gene1234	Gen1234	simulated protein 1234
+gene1235	Gen1235	simulated protein 1235
+gene1236	Gen1236	simulated protein 1236
+gene1237	Ccy1237	simulated cell cycle and DNA maintenance protein 1237
+gene1238	Gen1238	simulated protein 1238
+gene1239	Gen1239	simulated protein 1239
+gene1240	Gen1240	simulated protein 1240
+gene1241	Gen1241	simulated protein 1241
+gene1242	Gen1242	simulated protein 1242
+gene1243	Gen1243	simulated protein 1243
+gene1244	Ccy1244	simulated cell cycle and DNA maintenance protein 1244
+gene1245	Gen1245	simulated protein 1245
+gene1246	Ccy1246	simulated cell cycle and DNA maintenance protein 1246
+gene1247	Gen1247	simulated protein 1247
+gene1248	Gen1248	simulated protein 1248
+gene1249	Gen1249	simulated protein 1249
+gene1250	Gen1250	simulated protein 1250
+gene1251	Gen1251	simulated protein 1251
+gene1252	Gen1252	simulated protein 1252
+gene1253	Ccy1253	simulated cell cycle and DNA maintenance protein 1253
+gene1254	Gen1254	simulated protein 1254
+gene1255	Nrn1255	simulated neuronal protein 1255
+gene1256	Ccy1256	simulated cell cycle and DNA maintenance protein 1256
+gene1257	Gen1257	simulated protein 1257
+gene1258	Gen1258	simulated protein 1258
+gene1259	Mrc1259	simulated mitochondrial respiration protein 1259
+gene1260	Gen1260	simulated protein 1260
+gene1261	Gen1261	simulated protein 1261
+gene1262	Nrn1262	simulated neuronal protein 1262
+gene1263	Imm1263	simulated immune signalling protein 1263
+gene1264	Gen1264	simulated protein 1264
+gene1265	Gen1265	simulated protein 1265
+gene1266	Ccy1266	simulated cell cycle and DNA maintenance protein 1266
+gene1267	Gen1267	simulated protein 1267
+gene1268	Imm1268	simulated immune signalling protein 1268
+gene1269	Gen1269	simulated protein 1269
+gene1270	Gen1270	simulated protein 1270
+gene1271	Gen1271	simulated protein 1271
+gene1272	Gen1272	simulated protein 1272
+gene1273	Gen1273	simulated protein 1273
+gene1274	Gen1274	simulated protein 1274
+gene1275	Gen1275	simulated protein 1275
+gene1276	Gen1276	simulated protein 1276
+gene1277	Ccy1277	simulated cell cycle and DNA maintenance protein 1277
+gene1278	Ccy1278	simulated cell cycle and DNA maintenance protein 1278
+gene1279	Gen1279	simulated protein 1279
+gene1280	Gen1280	simulated protein 1280
+gene1281	Nrn1281	simulated neuronal protein 1281
+gene1282	Gen1282	simulated protein 1282
+gene1283	Gen1283	simulated protein 1283
+gene1284	Gen1284	simulated protein 1284
+gene1285	Gen1285	simulated protein 1285
+gene1286	Gen1286	simulated protein 1286
+gene1287	Gen1287	simulated protein 1287
+gene1288	Ccy1288	simulated cell cycle and DNA maintenance protein 1288
+gene1289	Gen1289	simulated protein 1289
+gene1290	Gen1290	simulated protein 1290
+gene1291	Gen1291	simulated protein 1291
+gene1292	Gen1292	simulated protein 1292
+gene1293	Nrn1293	simulated neuronal protein 1293
+gene1294	Gen1294	simulated protein 1294
+gene1295	Gen1295	simulated protein 1295
+gene1296	Gen1296	simulated protein 1296
+gene1297	Gen1297	simulated protein 1297
+gene1298	Gen1298	simulated protein 1298
+gene1299	Gen1299	simulated protein 1299
+gene1300	Gen1300	simulated protein 1300
+gene1301	Gen1301	simulated protein 1301
+gene1302	Ccy1302	simulated cell cycle and DNA maintenance protein 1302
+gene1303	Ccy1303	simulated cell cycle and DNA maintenance protein 1303
+gene1304	Ccy1304	simulated cell cycle and DNA maintenance protein 1304
+gene1305	Nrn1305	simulated neuronal protein 1305
+gene1306	Gen1306	simulated protein 1306
+gene1307	Gen1307	simulated protein 1307
+gene1308	Ccy1308	simulated cell cycle and DNA maintenance protein 1308
+gene1309	Nrn1309	simulated neuronal protein 1309
+gene1310	Imm1310	simulated immune signalling protein 1310
+gene1311	Imm1311	simulated immune signalling protein 1311
+gene1312	Gen1312	simulated protein 1312
+gene1313	Gen1313	simulated protein 1313
+gene1314	Gen1314	simulated protein 1314
+gene1315	Ccy1315	simulated cell cycle and DNA maintenance protein 1315
+gene1316	Gen1316	simulated protein 1316
+gene1317	Gen1317	simulated protein 1317
+gene1318	Gen1318	simulated protein 1318
+gene1319	Gen1319	simulated protein 1319
+gene1320	Gen1320	simulated protein 1320
+gene1321	Gen1321	simulated protein 1321
+gene1322	Gen1322	simulated protein 1322
+gene1323	Gen1323	simulated protein 1323
+gene1324	Gen1324	simulated protein 1324
+gene1325	Gen1325	simulated protein 1325
+gene1326	Gen1326	simulated protein 1326
+gene1327	Gen1327	simulated protein 1327
+gene1328	Nrn1328	simulated neuronal protein 1328
+gene1329	Gen1329	simulated protein 1329
+gene1330	Gen1330	simulated protein 1330
+gene1331	Gen1331	simulated protein 1331
+gene1332	Gen1332	simulated protein 1332
+gene1333	Gen1333	simulated protein 1333
+gene1334	Gen1334	simulated protein 1334
+gene1335	Gen1335	simulated protein 1335
+gene1336	Gen1336	simulated protein 1336
+gene1337	Gen1337	simulated protein 1337
+gene1338	Gen1338	simulated protein 1338
+gene1339	Nrn1339	simulated neuronal protein 1339
+gene1340	Gen1340	simulated protein 1340
+gene1341	Hsp1341	simulated heat shock protein 1341
+gene1342	Ccy1342	simulated cell cycle and DNA maintenance protein 1342
+gene1343	Imm1343	simulated immune signalling protein 1343
+gene1344	Imm1344	simulated immune signalling protein 1344
+gene1345	Gen1345	simulated protein 1345
+gene1346	Gen1346	simulated protein 1346
+gene1347	Gen1347	simulated protein 1347
+gene1348	Gen1348	simulated protein 1348
+gene1349	Gen1349	simulated protein 1349
+gene1350	Gen1350	simulated protein 1350
+gene1351	Gen1351	simulated protein 1351
+gene1352	Gen1352	simulated protein 1352
+gene1353	Mrc1353	simulated mitochondrial respiration protein 1353
+gene1354	Gen1354	simulated protein 1354
+gene1355	Gen1355	simulated protein 1355
+gene1356	Gen1356	simulated protein 1356
+gene1357	Gen1357	simulated protein 1357
+gene1358	Gen1358	simulated protein 1358
+gene1359	Gen1359	simulated protein 1359
+gene1360	Mrc1360	simulated mitochondrial respiration protein 1360
+gene1361	Gen1361	simulated protein 1361
+gene1362	Imm1362	simulated immune signalling protein 1362
+gene1363	Gen1363	simulated protein 1363
+gene1364	Gen1364	simulated protein 1364
+gene1365	Gen1365	simulated protein 1365
+gene1366	Gen1366	simulated protein 1366
+gene1367	Hsp1367	simulated heat shock protein 1367
+gene1368	Gen1368	simulated protein 1368
+gene1369	Gen1369	simulated protein 1369
+gene1370	Gen1370	simulated protein 1370
+gene1371	Gen1371	simulated protein 1371
+gene1372	Ccy1372	simulated cell cycle and DNA maintenance protein 1372
+gene1373	Gen1373	simulated protein 1373
+gene1374	Gen1374	simulated protein 1374
+gene1375	Hsp1375	simulated heat shock protein 1375
+gene1376	Gen1376	simulated protein 1376
+gene1377	Gen1377	simulated protein 1377
+gene1378	Gen1378	simulated protein 1378
+gene1379	Gen1379	simulated protein 1379
+gene1380	Nrn1380	simulated neuronal protein 1380
+gene1381	Gen1381	simulated protein 1381
+gene1382	Gen1382	simulated protein 1382
+gene1383	Gen1383	simulated protein 1383
+gene1384	Gen1384	simulated protein 1384
+gene1385	Gen1385	simulated protein 1385
+gene1386	Gen1386	simulated protein 1386
+gene1387	Gen1387	simulated protein 1387
+gene1388	Ccy1388	simulated cell cycle and DNA maintenance protein 1388
+gene1389	Ccy1389	simulated cell cycle and DNA maintenance protein 1389
+gene1390	Ccy1390	simulated cell cycle and DNA maintenance protein 1390
+gene1391	Gen1391	simulated protein 1391
+gene1392	Nrn1392	simulated neuronal protein 1392
+gene1393	Gen1393	simulated protein 1393
+gene1394	Gen1394	simulated protein 1394
+gene1395	Gen1395	simulated protein 1395
+gene1396	Gen1396	simulated protein 1396
+gene1397	Gen1397	simulated protein 1397
+gene1398	Gen1398	simulated protein 1398
+gene1399	Nrn1399	simulated neuronal protein 1399
+gene1400	Gen1400	simulated protein 1400
+gene1401	Gen1401	simulated protein 1401
+gene1402	Gen1402	simulated protein 1402
+gene1403	Gen1403	simulated protein 1403
+gene1404	Gen1404	simulated protein 1404
+gene1405	Nrn1405	simulated neuronal protein 1405
+gene1406	Imm1406	simulated immune signalling protein 1406
+gene1407	Gen1407	simulated protein 1407
+gene1408	Gen1408	simulated protein 1408
+gene1409	Gen1409	simulated protein 1409
+gene1410	Gen1410	simulated protein 1410
+gene1411	Gen1411	simulated protein 1411
+gene1412	Ccy1412	simulated cell cycle and DNA maintenance protein 1412
+gene1413	Gen1413	simulated protein 1413
+gene1414	Gen1414	simulated protein 1414
+gene1415	Gen1415	simulated protein 1415
+gene1416	Gen1416	simulated protein 1416
+gene1417	Imm1417	simulated immune signalling protein 1417
+gene1418	Gen1418	simulated protein 1418
+gene1419	Gen1419	simulated protein 1419
+gene1420	Gen1420	simulated protein 1420
+gene1421	Gen1421	simulated protein 1421
+gene1422	Gen1422	simulated protein 1422
+gene1423	Gen1423	simulated protein 1423
+gene1424	Nrn1424	simulated neuronal protein 1424
+gene1425	Gen1425	simulated protein 1425
+gene1426	Gen1426	simulated protein 1426
+gene1427	Gen1427	simulated protein 1427
+gene1428	Gen1428	simulated protein 1428
+gene1429	Gen1429	simulated protein 1429
+gene1430	Gen1430	simulated protein 1430
+gene1431	Gen1431	simulated protein 1431
+gene1432	Imm1432	simulated immune signalling protein 1432
+gene1433	Gen1433	simulated protein 1433
+gene1434	Ccy1434	simulated cell cycle and DNA maintenance protein 1434
+gene1435	Ccy1435	simulated cell cycle and DNA maintenance protein 1435
+gene1436	Gen1436	simulated protein 1436
+gene1437	Gen1437	simulated protein 1437
+gene1438	Gen1438	simulated protein 1438
+gene1439	Gen1439	simulated protein 1439
+gene1440	Gen1440	simulated protein 1440
+gene1441	Gen1441	simulated protein 1441
+gene1442	Gen1442	simulated protein 1442
+gene1443	Gen1443	simulated protein 1443
+gene1444	Gen1444	simulated protein 1444
+gene1445	Gen1445	simulated protein 1445
+gene1446	Gen1446	simulated protein 1446
+gene1447	Gen1447	simulated protein 1447
+gene1448	Gen1448	simulated protein 1448
+gene1449	Nrn1449	simulated neuronal protein 1449
+gene1450	Gen1450	simulated protein 1450
+gene1451	Gen1451	simulated protein 1451
+gene1452	Gen1452	simulated protein 1452
+gene1453	Gen1453	simulated protein 1453
+gene1454	Gen1454	simulated protein 1454
+gene1455	Gen1455	simulated protein 1455
+gene1456	Gen1456	simulated protein 1456
+gene1457	Gen1457	simulated protein 1457
+gene1458	Nrn1458	simulated neuronal protein 1458
+gene1459	Gen1459	simulated protein 1459
+gene1460	Gen1460	simulated protein 1460
+gene1461	Mrc1461	simulated mitochondrial respiration protein 1461
+gene1462	Ccy1462	simulated cell cycle and DNA maintenance protein 1462
+gene1463	Gen1463	simulated protein 1463
+gene1464	Gen1464	simulated protein 1464
+gene1465	Gen1465	simulated protein 1465
+gene1466	Gen1466	simulated protein 1466
+gene1467	Gen1467	simulated protein 1467
+gene1468	Gen1468	simulated protein 1468
+gene1469	Gen1469	simulated protein 1469
+gene1470	Gen1470	simulated protein 1470
+gene1471	Gen1471	simulated protein 1471
+gene1472	Gen1472	simulated protein 1472
+gene1473	Gen1473	simulated protein 1473
+gene1474	Gen1474	simulated protein 1474
+gene1475	Gen1475	simulated protein 1475
+gene1476	Gen1476	simulated protein 1476
+gene1477	Ccy1477	simulated cell cycle and DNA maintenance protein 1477
+gene1478	Gen1478	simulated protein 1478
+gene1479	Ccy1479	simulated cell cycle and DNA maintenance protein 1479
+gene1480	Gen1480	simulated protein 1480
+gene1481	Gen1481	simulated protein 1481
+gene1482	Gen1482	simulated protein 1482
+gene1483	Gen1483	simulated protein 1483
+gene1484	Gen1484	simulated protein 1484
+gene1485	Gen1485	simulated protein 1485
+gene1486	Gen1486	simulated protein 1486
+gene1487	Gen1487	simulated protein 1487
+gene1488	Imm1488	simulated immune signalling protein 1488
+gene1489	Mrc1489	simulated mitochondrial respiration protein 1489
+gene1490	Gen1490	simulated protein 1490
+gene1491	Imm1491	simulated immune signalling protein 1491
+gene1492	Gen1492	simulated protein 1492
+gene1493	Gen1493	simulated protein 1493
+gene1494	Gen1494	simulated protein 1494
+gene1495	Gen1495	simulated protein 1495
+gene1496	Gen1496	simulated protein 1496
+gene1497	Gen1497	simulated protein 1497
+gene1498	Mrc1498	simulated mitochondrial respiration protein 1498
+gene1499	Gen1499	simulated protein 1499
+gene1500	Ccy1500	simulated cell cycle and DNA maintenance protein 1500
+gene1501	Gen1501	simulated protein 1501
+gene1502	Gen1502	simulated protein 1502
+gene1503	Gen1503	simulated protein 1503
+gene1504	Gen1504	simulated protein 1504
+gene1505	Nrn1505	simulated neuronal protein 1505
+gene1506	Gen1506	simulated protein 1506
+gene1507	Gen1507	simulated protein 1507
+gene1508	Gen1508	simulated protein 1508
+gene1509	Gen1509	simulated protein 1509
+gene1510	Gen1510	simulated protein 1510
+gene1511	Gen1511	simulated protein 1511
+gene1512	Imm1512	simulated immune signalling protein 1512
+gene1513	Nrn1513	simulated neuronal protein 1513
+gene1514	Gen1514	simulated protein 1514
+gene1515	Gen1515	simulated protein 1515
+gene1516	Gen1516	simulated protein 1516
+gene1517	Gen1517	simulated protein 1517
+gene1518	Gen1518	simulated protein 1518
+gene1519	Gen1519	simulated protein 1519
+gene1520	Gen1520	simulated protein 1520
+gene1521	Gen1521	simulated protein 1521
+gene1522	Gen1522	simulated protein 1522
+gene1523	Gen1523	simulated protein 1523
+gene1524	Imm1524	simulated immune signalling protein 1524
+gene1525	Gen1525	simulated protein 1525
+gene1526	Gen1526	simulated protein 1526
+gene1527	Gen1527	simulated protein 1527
+gene1528	Gen1528	simulated protein 1528
+gene1529	Gen1529	simulated protein 1529
+gene1530	Gen1530	simulated protein 1530
+gene1531	Gen1531	simulated protein 1531
+gene1532	Gen1532	simulated protein 1532
+gene1533	Gen1533	simulated protein 1533
+gene1534	Mrc1534	simulated mitochondrial respiration protein 1534
+gene1535	Mrc1535	simulated mitochondrial respiration protein 1535
+gene1536	Gen1536	simulated protein 1536
+gene1537	Gen1537	simulated protein 1537
+gene1538	Gen1538	simulated protein 1538
+gene1539	Gen1539	simulated protein 1539
+gene1540	Gen1540	simulated protein 1540
+gene1541	Gen1541	simulated protein 1541
+gene1542	Gen1542	simulated protein 1542
+gene1543	Gen1543	simulated protein 1543
+gene1544	Gen1544	simulated protein 1544
+gene1545	Gen1545	simulated protein 1545
+gene1546	Gen1546	simulated protein 1546
+gene1547	Gen1547	simulated protein 1547
+gene1548	Gen1548	simulated protein 1548
+gene1549	Gen1549	simulated protein 1549
+gene1550	Gen1550	simulated protein 1550
+gene1551	Gen1551	simulated protein 1551
+gene1552	Ccy1552	simulated cell cycle and DNA maintenance protein 1552
+gene1553	Gen1553	simulated protein 1553
+gene1554	Gen1554	simulated protein 1554
+gene1555	Gen1555	simulated protein 1555
+gene1556	Gen1556	simulated protein 1556
+gene1557	Mrc1557	simulated mitochondrial respiration protein 1557
+gene1558	Imm1558	simulated immune signalling protein 1558
+gene1559	Gen1559	simulated protein 1559
+gene1560	Nrn1560	simulated neuronal protein 1560
+gene1561	Gen1561	simulated protein 1561
+gene1562	Gen1562	simulated protein 1562
+gene1563	Gen1563	simulated protein 1563
+gene1564	Mrc1564	simulated mitochondrial respiration protein 1564
+gene1565	Gen1565	simulated protein 1565
+gene1566	Gen1566	simulated protein 1566
+gene1567	Gen1567	simulated protein 1567
+gene1568	Gen1568	simulated protein 1568
+gene1569	Gen1569	simulated protein 1569
+gene1570	Gen1570	simulated protein 1570
+gene1571	Gen1571	simulated protein 1571
+gene1572	Imm1572	simulated immune signalling protein 1572
+gene1573	Nrn1573	simulated neuronal protein 1573
+gene1574	Gen1574	simulated protein 1574
+gene1575	Gen1575	simulated protein 1575
+gene1576	Ccy1576	simulated cell cycle and DNA maintenance protein 1576
+gene1577	Gen1577	simulated protein 1577
+gene1578	Hsp1578	simulated heat shock protein 1578
+gene1579	Ccy1579	simulated cell cycle and DNA maintenance protein 1579
+gene1580	Gen1580	simulated protein 1580
+gene1581	Imm1581	simulated immune signalling protein 1581
+gene1582	Gen1582	simulated protein 1582
+gene1583	Gen1583	simulated protein 1583
+gene1584	Gen1584	simulated protein 1584
+gene1585	Gen1585	simulated protein 1585
+gene1586	Gen1586	simulated protein 1586
+gene1587	Mrc1587	simulated mitochondrial respiration protein 1587
+gene1588	Gen1588	simulated protein 1588
+gene1589	Gen1589	simulated protein 1589
+gene1590	Gen1590	simulated protein 1590
+gene1591	Nrn1591	simulated neuronal protein 1591
+gene1592	Gen1592	simulated protein 1592
+gene1593	Gen1593	simulated protein 1593
+gene1594	Nrn1594	simulated neuronal protein 1594
+gene1595	Gen1595	simulated protein 1595
+gene1596	Gen1596	simulated protein 1596
+gene1597	Gen1597	simulated protein 1597
+gene1598	Imm1598	simulated immune signalling protein 1598
+gene1599	Gen1599	simulated protein 1599
+gene1600	Ccy1600	simulated cell cycle and DNA maintenance protein 1600
+gene1601	Gen1601	simulated protein 1601
+gene1602	Gen1602	simulated protein 1602
+gene1603	Ccy1603	simulated cell cycle and DNA maintenance protein 1603
+gene1604	Gen1604	simulated protein 1604
+gene1605	Gen1605	simulated protein 1605
+gene1606	Gen1606	simulated protein 1606
+gene1607	Imm1607	simulated immune signalling protein 1607
+gene1608	Gen1608	simulated protein 1608
+gene1609	Gen1609	simulated protein 1609
+gene1610	Mrc1610	simulated mitochondrial respiration protein 1610
+gene1611	Gen1611	simulated protein 1611
+gene1612	Imm1612	simulated immune signalling protein 1612
+gene1613	Nrn1613	simulated neuronal protein 1613
+gene1614	Nrn1614	simulated neuronal protein 1614
+gene1615	Ccy1615	simulated cell cycle and DNA maintenance protein 1615
+gene1616	Gen1616	simulated protein 1616
+gene1617	Gen1617	simulated protein 1617
+gene1618	Ccy1618	simulated cell cycle and DNA maintenance protein 1618
+gene1619	Gen1619	simulated protein 1619
+gene1620	Gen1620	simulated protein 1620
+gene1621	Gen1621	simulated protein 1621
+gene1622	Gen1622	simulated protein 1622
+gene1623	Gen1623	simulated protein 1623
+gene1624	Mrc1624	simulated mitochondrial respiration protein 1624
+gene1625	Nrn1625	simulated neuronal protein 1625
+gene1626	Gen1626	simulated protein 1626
+gene1627	Ccy1627	simulated cell cycle and DNA maintenance protein 1627
+gene1628	Gen1628	simulated protein 1628
+gene1629	Mrc1629	simulated mitochondrial respiration protein 1629
+gene1630	Gen1630	simulated protein 1630
+gene1631	Ccy1631	simulated cell cycle and DNA maintenance protein 1631
+gene1632	Gen1632	simulated protein 1632
+gene1633	Gen1633	simulated protein 1633
+gene1634	Gen1634	simulated protein 1634
+gene1635	Gen1635	simulated protein 1635
+gene1636	Gen1636	simulated protein 1636
+gene1637	Gen1637	simulated protein 1637
+gene1638	Ccy1638	simulated cell cycle and DNA maintenance protein 1638
+gene1639	Gen1639	simulated protein 1639
+gene1640	Gen1640	simulated protein 1640
+gene1641	Gen1641	simulated protein 1641
+gene1642	Gen1642	simulated protein 1642
+gene1643	Mrc1643	simulated mitochondrial respiration protein 1643
+gene1644	Gen1644	simulated protein 1644
+gene1645	Gen1645	simulated protein 1645
+gene1646	Gen1646	simulated protein 1646
+gene1647	Imm1647	simulated immune signalling protein 1647
+gene1648	Gen1648	simulated protein 1648
+gene1649	Nrn1649	simulated neuronal protein 1649
+gene1650	Gen1650	simulated protein 1650
+gene1651	Gen1651	simulated protein 1651
+gene1652	Imm1652	simulated immune signalling protein 1652
+gene1653	Gen1653	simulated protein 1653
+gene1654	Gen1654	simulated protein 1654
+gene1655	Gen1655	simulated protein 1655
+gene1656	Nrn1656	simulated neuronal protein 1656
+gene1657	Ccy1657	simulated cell cycle and DNA maintenance protein 1657
+gene1658	Gen1658	simulated protein 1658
+gene1659	Gen1659	simulated protein 1659
+gene1660	Gen1660	simulated protein 1660
+gene1661	Nrn1661	simulated neuronal protein 1661
+gene1662	Gen1662	simulated protein 1662
+gene1663	Gen1663	simulated protein 1663
+gene1664	Mrc1664	simulated mitochondrial respiration protein 1664
+gene1665	Gen1665	simulated protein 1665
+gene1666	Nrn1666	simulated neuronal protein 1666
+gene1667	Gen1667	simulated protein 1667
+gene1668	Gen1668	simulated protein 1668
+gene1669	Gen1669	simulated protein 1669
+gene1670	Gen1670	simulated protein 1670
+gene1671	Nrn1671	simulated neuronal protein 1671
+gene1672	Hsp1672	simulated heat shock protein 1672
+gene1673	Gen1673	simulated protein 1673
+gene1674	Gen1674	simulated protein 1674
+gene1675	Gen1675	simulated protein 1675
+gene1676	Ccy1676	simulated cell cycle and DNA maintenance protein 1676
+gene1677	Gen1677	simulated protein 1677
+gene1678	Gen1678	simulated protein 1678
+gene1679	Gen1679	simulated protein 1679
+gene1680	Gen1680	simulated protein 1680
+gene1681	Gen1681	simulated protein 1681
+gene1682	Gen1682	simulated protein 1682
+gene1683	Gen1683	simulated protein 1683
+gene1684	Imm1684	simulated immune signalling protein 1684
+gene1685	Imm1685	simulated immune signalling protein 1685
+gene1686	Gen1686	simulated protein 1686
+gene1687	Nrn1687	simulated neuronal protein 1687
+gene1688	Gen1688	simulated protein 1688
+gene1689	Ccy1689	simulated cell cycle and DNA maintenance protein 1689
+gene1690	Gen1690	simulated protein 1690
+gene1691	Gen1691	simulated protein 1691
+gene1692	Gen1692	simulated protein 1692
+gene1693	Ccy1693	simulated cell cycle and DNA maintenance protein 1693
+gene1694	Gen1694	simulated protein 1694
+gene1695	Gen1695	simulated protein 1695
+gene1696	Gen1696	simulated protein 1696
+gene1697	Gen1697	simulated protein 1697
+gene1698	Nrn1698	simulated neuronal protein 1698
+gene1699	Gen1699	simulated protein 1699
+gene1700	Gen1700	simulated protein 1700
+gene1701	Gen1701	simulated protein 1701
+gene1702	Gen1702	simulated protein 1702
+gene1703	Gen1703	simulated protein 1703
+gene1704	Gen1704	simulated protein 1704
+gene1705	Gen1705	simulated protein 1705
+gene1706	Gen1706	simulated protein 1706
+gene1707	Gen1707	simulated protein 1707
+gene1708	Gen1708	simulated protein 1708
+gene1709	Imm1709	simulated immune signalling protein 1709
+gene1710	Gen1710	simulated protein 1710
+gene1711	Ccy1711	simulated cell cycle and DNA maintenance protein 1711
+gene1712	Gen1712	simulated protein 1712
+gene1713	Gen1713	simulated protein 1713
+gene1714	Gen1714	simulated protein 1714
+gene1715	Gen1715	simulated protein 1715
+gene1716	Gen1716	simulated protein 1716
+gene1717	Gen1717	simulated protein 1717
+gene1718	Gen1718	simulated protein 1718
+gene1719	Ccy1719	simulated cell cycle and DNA maintenance protein 1719
+gene1720	Gen1720	simulated protein 1720
+gene1721	Mrc1721	simulated mitochondrial respiration protein 1721
+gene1722	Gen1722	simulated protein 1722
+gene1723	Gen1723	simulated protein 1723
+gene1724	Gen1724	simulated protein 1724
+gene1725	Gen1725	simulated protein 1725
+gene1726	Gen1726	simulated protein 1726
+gene1727	Gen1727	simulated protein 1727
+gene1728	Gen1728	simulated protein 1728
+gene1729	Gen1729	simulated protein 1729
+gene1730	Mrc1730	simulated mitochondrial respiration protein 1730
+gene1731	Gen1731	simulated protein 1731
+gene1732	Hsp1732	simulated heat shock protein 1732
+gene1733	Imm1733	simulated immune signalling protein 1733
+gene1734	Ccy1734	simulated cell cycle and DNA maintenance protein 1734
+gene1735	Gen1735	simulated protein 1735
+gene1736	Gen1736	simulated protein 1736
+gene1737	Gen1737	simulated protein 1737
+gene1738	Gen1738	simulated protein 1738
+gene1739	Gen1739	simulated protein 1739
+gene1740	Gen1740	simulated protein 1740
+gene1741	Gen1741	simulated protein 1741
+gene1742	Gen1742	simulated protein 1742
+gene1743	Gen1743	simulated protein 1743
+gene1744	Gen1744	simulated protein 1744
+gene1745	Gen1745	simulated protein 1745
+gene1746	Gen1746	simulated protein 1746
+gene1747	Gen1747	simulated protein 1747
+gene1748	Mrc1748	simulated mitochondrial respiration protein 1748
+gene1749	Gen1749	simulated protein 1749
+gene1750	Nrn1750	simulated neuronal protein 1750
+gene1751	Nrn1751	simulated neuronal protein 1751
+gene1752	Gen1752	simulated protein 1752
+gene1753	Imm1753	simulated immune signalling protein 1753
+gene1754	Gen1754	simulated protein 1754
+gene1755	Gen1755	simulated protein 1755
+gene1756	Imm1756	simulated immune signalling protein 1756
+gene1757	Gen1757	simulated protein 1757
+gene1758	Gen1758	simulated protein 1758
+gene1759	Mrc1759	simulated mitochondrial respiration protein 1759
+gene1760	Gen1760	simulated protein 1760
+gene1761	Ccy1761	simulated cell cycle and DNA maintenance protein 1761
+gene1762	Imm1762	simulated immune signalling protein 1762
+gene1763	Gen1763	simulated protein 1763
+gene1764	Gen1764	simulated protein 1764
+gene1765	Mrc1765	simulated mitochondrial respiration protein 1765
+gene1766	Gen1766	simulated protein 1766
+gene1767	Gen1767	simulated protein 1767
+gene1768	Gen1768	simulated protein 1768
+gene1769	Mrc1769	simulated mitochondrial respiration protein 1769
+gene1770	Gen1770	simulated protein 1770
+gene1771	Gen1771	simulated protein 1771
+gene1772	Gen1772	simulated protein 1772
+gene1773	Gen1773	simulated protein 1773
+gene1774	Gen1774	simulated protein 1774
+gene1775	Nrn1775	simulated neuronal protein 1775
+gene1776	Gen1776	simulated protein 1776
+gene1777	Gen1777	simulated protein 1777
+gene1778	Gen1778	simulated protein 1778
+gene1779	Gen1779	simulated protein 1779
+gene1780	Gen1780	simulated protein 1780
+gene1781	Gen1781	simulated protein 1781
+gene1782	Ccy1782	simulated cell cycle and DNA maintenance protein 1782
+gene1783	Gen1783	simulated protein 1783
+gene1784	Gen1784	simulated protein 1784
+gene1785	Gen1785	simulated protein 1785
+gene1786	Ccy1786	simulated cell cycle and DNA maintenance protein 1786
+gene1787	Gen1787	simulated protein 1787
+gene1788	Ccy1788	simulated cell cycle and DNA maintenance protein 1788
+gene1789	Gen1789	simulated protein 1789
+gene1790	Gen1790	simulated protein 1790
+gene1791	Gen1791	simulated protein 1791
+gene1792	Gen1792	simulated protein 1792
+gene1793	Gen1793	simulated protein 1793
+gene1794	Nrn1794	simulated neuronal protein 1794
+gene1795	Ccy1795	simulated cell cycle and DNA maintenance protein 1795
+gene1796	Gen1796	simulated protein 1796
+gene1797	Nrn1797	simulated neuronal protein 1797
+gene1798	Gen1798	simulated protein 1798
+gene1799	Nrn1799	simulated neuronal protein 1799
+gene1800	Gen1800	simulated protein 1800
+gene1801	Gen1801	simulated protein 1801
+gene1802	Gen1802	simulated protein 1802
+gene1803	Imm1803	simulated immune signalling protein 1803
+gene1804	Nrn1804	simulated neuronal protein 1804
+gene1805	Gen1805	simulated protein 1805
+gene1806	Gen1806	simulated protein 1806
+gene1807	Gen1807	simulated protein 1807
+gene1808	Ccy1808	simulated cell cycle and DNA maintenance protein 1808
+gene1809	Imm1809	simulated immune signalling protein 1809
+gene1810	Gen1810	simulated protein 1810
+gene1811	Nrn1811	simulated neuronal protein 1811
+gene1812	Gen1812	simulated protein 1812
+gene1813	Gen1813	simulated protein 1813
+gene1814	Ccy1814	simulated cell cycle and DNA maintenance protein 1814
+gene1815	Gen1815	simulated protein 1815
+gene1816	Gen1816	simulated protein 1816
+gene1817	Gen1817	simulated protein 1817
+gene1818	Gen1818	simulated protein 1818
+gene1819	Ccy1819	simulated cell cycle and DNA maintenance protein 1819
+gene1820	Gen1820	simulated protein 1820
+gene1821	Hsp1821	simulated heat shock protein 1821
+gene1822	Gen1822	simulated protein 1822
+gene1823	Gen1823	simulated protein 1823
+gene1824	Gen1824	simulated protein 1824
+gene1825	Gen1825	simulated protein 1825
+gene1826	Nrn1826	simulated neuronal protein 1826
+gene1827	Gen1827	simulated protein 1827
+gene1828	Gen1828	simulated protein 1828
+gene1829	Gen1829	simulated protein 1829
+gene1830	Gen1830	simulated protein 1830
+gene1831	Imm1831	simulated immune signalling protein 1831
+gene1832	Gen1832	simulated protein 1832
+gene1833	Gen1833	simulated protein 1833
+gene1834	Gen1834	simulated protein 1834
+gene1835	Gen1835	simulated protein 1835
+gene1836	Gen1836	simulated protein 1836
+gene1837	Gen1837	simulated protein 1837
+gene1838	Mrc1838	simulated mitochondrial respiration protein 1838
+gene1839	Gen1839	simulated protein 1839
+gene1840	Gen1840	simulated protein 1840
+gene1841	Gen1841	simulated protein 1841
+gene1842	Mrc1842	simulated mitochondrial respiration protein 1842
+gene1843	Gen1843	simulated protein 1843
+gene1844	Gen1844	simulated protein 1844
+gene1845	Gen1845	simulated protein 1845
+gene1846	Gen1846	simulated protein 1846
+gene1847	Gen1847	simulated protein 1847
+gene1848	Gen1848	simulated protein 1848
+gene1849	Gen1849	simulated protein 1849
+gene1850	Gen1850	simulated protein 1850
+gene1851	Ccy1851	simulated cell cycle and DNA maintenance protein 1851
+gene1852	Gen1852	simulated protein 1852
+gene1853	Imm1853	simulated immune signalling protein 1853
+gene1854	Gen1854	simulated protein 1854
+gene1855	Gen1855	simulated protein 1855
+gene1856	Imm1856	simulated immune signalling protein 1856
+gene1857	Gen1857	simulated protein 1857
+gene1858	Gen1858	simulated protein 1858
+gene1859	Gen1859	simulated protein 1859
+gene1860	Ccy1860	simulated cell cycle and DNA maintenance protein 1860
+gene1861	Gen1861	simulated protein 1861
+gene1862	Nrn1862	simulated neuronal protein 1862
+gene1863	Gen1863	simulated protein 1863
+gene1864	Nrn1864	simulated neuronal protein 1864
+gene1865	Gen1865	simulated protein 1865
+gene1866	Gen1866	simulated protein 1866
+gene1867	Gen1867	simulated protein 1867
+gene1868	Gen1868	simulated protein 1868
+gene1869	Gen1869	simulated protein 1869
+gene1870	Gen1870	simulated protein 1870
+gene1871	Gen1871	simulated protein 1871
+gene1872	Gen1872	simulated protein 1872
+gene1873	Gen1873	simulated protein 1873
+gene1874	Gen1874	simulated protein 1874
+gene1875	Gen1875	simulated protein 1875
+gene1876	Gen1876	simulated protein 1876
+gene1877	Gen1877	simulated protein 1877
+gene1878	Mrc1878	simulated mitochondrial respiration protein 1878
+gene1879	Nrn1879	simulated neuronal protein 1879
+gene1880	Gen1880	simulated protein 1880
+gene1881	Gen1881	simulated protein 1881
+gene1882	Gen1882	simulated protein 1882
+gene1883	Gen1883	simulated protein 1883
+gene1884	Gen1884	simulated protein 1884
+gene1885	Nrn1885	simulated neuronal protein 1885
+gene1886	Gen1886	simulated protein 1886
+gene1887	Ccy1887	simulated cell cycle and DNA maintenance protein 1887
+gene1888	Gen1888	simulated protein 1888
+gene1889	Gen1889	simulated protein 1889
+gene1890	Gen1890	simulated protein 1890
+gene1891	Gen1891	simulated protein 1891
+gene1892	Gen1892	simulated protein 1892
+gene1893	Gen1893	simulated protein 1893
+gene1894	Gen1894	simulated protein 1894
+gene1895	Gen1895	simulated protein 1895
+gene1896	Gen1896	simulated protein 1896
+gene1897	Gen1897	simulated protein 1897
+gene1898	Gen1898	simulated protein 1898
+gene1899	Gen1899	simulated protein 1899
+gene1900	Gen1900	simulated protein 1900
+gene1901	Gen1901	simulated protein 1901
+gene1902	Gen1902	simulated protein 1902
+gene1903	Gen1903	simulated protein 1903
+gene1904	Gen1904	simulated protein 1904
+gene1905	Gen1905	simulated protein 1905
+gene1906	Nrn1906	simulated neuronal protein 1906
+gene1907	Imm1907	simulated immune signalling protein 1907
+gene1908	Ccy1908	simulated cell cycle and DNA maintenance protein 1908
+gene1909	Gen1909	simulated protein 1909
+gene1910	Gen1910	simulated protein 1910
+gene1911	Gen1911	simulated protein 1911
+gene1912	Gen1912	simulated protein 1912
+gene1913	Nrn1913	simulated neuronal protein 1913
+gene1914	Gen1914	simulated protein 1914
+gene1915	Gen1915	simulated protein 1915
+gene1916	Gen1916	simulated protein 1916
+gene1917	Ccy1917	simulated cell cycle and DNA maintenance protein 1917
+gene1918	Gen1918	simulated protein 1918
+gene1919	Gen1919	simulated protein 1919
+gene1920	Hsp1920	simulated heat shock protein 1920
+gene1921	Gen1921	simulated protein 1921
+gene1922	Gen1922	simulated protein 1922
+gene1923	Gen1923	simulated protein 1923
+gene1924	Gen1924	simulated protein 1924
+gene1925	Gen1925	simulated protein 1925
+gene1926	Gen1926	simulated protein 1926
+gene1927	Gen1927	simulated protein 1927
+gene1928	Ccy1928	simulated cell cycle and DNA maintenance protein 1928
+gene1929	Gen1929	simulated protein 1929
+gene1930	Ccy1930	simulated cell cycle and DNA maintenance protein 1930
+gene1931	Gen1931	simulated protein 1931
+gene1932	Gen1932	simulated protein 1932
+gene1933	Nrn1933	simulated neuronal protein 1933
+gene1934	Imm1934	simulated immune signalling protein 1934
+gene1935	Nrn1935	simulated neuronal protein 1935
+gene1936	Gen1936	simulated protein 1936
+gene1937	Gen1937	simulated protein 1937
+gene1938	Hsp1938	simulated heat shock protein 1938
+gene1939	Mrc1939	simulated mitochondrial respiration protein 1939
+gene1940	Gen1940	simulated protein 1940
+gene1941	Gen1941	simulated protein 1941
+gene1942	Gen1942	simulated protein 1942
+gene1943	Gen1943	simulated protein 1943
+gene1944	Gen1944	simulated protein 1944
+gene1945	Gen1945	simulated protein 1945
+gene1946	Gen1946	simulated protein 1946
+gene1947	Gen1947	simulated protein 1947
+gene1948	Gen1948	simulated protein 1948
+gene1949	Gen1949	simulated protein 1949
+gene1950	Gen1950	simulated protein 1950
+gene1951	Gen1951	simulated protein 1951
+gene1952	Gen1952	simulated protein 1952
+gene1953	Gen1953	simulated protein 1953
+gene1954	Gen1954	simulated protein 1954
+gene1955	Gen1955	simulated protein 1955
+gene1956	Ccy1956	simulated cell cycle and DNA maintenance protein 1956
+gene1957	Gen1957	simulated protein 1957
+gene1958	Gen1958	simulated protein 1958
+gene1959	Gen1959	simulated protein 1959
+gene1960	Nrn1960	simulated neuronal protein 1960
+gene1961	Mrc1961	simulated mitochondrial respiration protein 1961
+gene1962	Gen1962	simulated protein 1962
+gene1963	Gen1963	simulated protein 1963
+gene1964	Gen1964	simulated protein 1964
+gene1965	Gen1965	simulated protein 1965
+gene1966	Gen1966	simulated protein 1966
+gene1967	Gen1967	simulated protein 1967
+gene1968	Ccy1968	simulated cell cycle and DNA maintenance protein 1968
+gene1969	Gen1969	simulated protein 1969
+gene1970	Imm1970	simulated immune signalling protein 1970
+gene1971	Ccy1971	simulated cell cycle and DNA maintenance protein 1971
+gene1972	Gen1972	simulated protein 1972
+gene1973	Gen1973	simulated protein 1973
+gene1974	Gen1974	simulated protein 1974
+gene1975	Nrn1975	simulated neuronal protein 1975
+gene1976	Gen1976	simulated protein 1976
+gene1977	Gen1977	simulated protein 1977
+gene1978	Gen1978	simulated protein 1978
+gene1979	Gen1979	simulated protein 1979
+gene1980	Gen1980	simulated protein 1980
+gene1981	Nrn1981	simulated neuronal protein 1981
+gene1982	Gen1982	simulated protein 1982
+gene1983	Gen1983	simulated protein 1983
+gene1984	Gen1984	simulated protein 1984
+gene1985	Mrc1985	simulated mitochondrial respiration protein 1985
+gene1986	Gen1986	simulated protein 1986
+gene1987	Hsp1987	simulated heat shock protein 1987
+gene1988	Gen1988	simulated protein 1988
+gene1989	Gen1989	simulated protein 1989
+gene1990	Nrn1990	simulated neuronal protein 1990
+gene1991	Gen1991	simulated protein 1991
+gene1992	Gen1992	simulated protein 1992
+gene1993	Gen1993	simulated protein 1993
+gene1994	Gen1994	simulated protein 1994
+gene1995	Gen1995	simulated protein 1995
+gene1996	Ccy1996	simulated cell cycle and DNA maintenance protein 1996
+gene1997	Ccy1997	simulated cell cycle and DNA maintenance protein 1997
+gene1998	Gen1998	simulated protein 1998
+gene1999	Gen1999	simulated protein 1999
+gene2000	Nrn2000	simulated neuronal protein 2000

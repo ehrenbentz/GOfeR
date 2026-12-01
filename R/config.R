@@ -103,7 +103,7 @@
 #' head(readLines(f), 20)
 #' @export
 write_config <- function(path = "gofer_config.txt") {
-    header <- c("GOFER configuration file", "",
+    header <- c("GOfeR configuration file", "",
                 "One option per line: key = value. Lines starting with '#' are comments.",
                 "TRUE / FALSE for switches; comma-separated values for lists; NULL for not set.",
                 "Precedence: built-in defaults < this file < arguments of the function call.")

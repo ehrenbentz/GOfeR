@@ -1,7 +1,7 @@
 ###
-# GOFER_analysis.R
+# analysis_template.R
 #
-# GO enrichment of DESeq2 Wald results and WGCNA modules with GOFER, followed
+# GO enrichment of DESeq2 Wald results and WGCNA modules with GOfeR, followed
 # by combined output tables and figures.
 ###
 setwd("/path/to/working/directory")
@@ -15,7 +15,7 @@ setwd("/path/to/working/directory")
 }
 
 # Load libraries
-library(GOFER)
+library(gofer)
 
 ################################################################################
 # Setup
@@ -37,15 +37,15 @@ library(GOFER)
                  VNO = file.path(kme_dir, "VNO", "kME_matrix_VNO.tsv"))
 
   # Outputs
-  out_deseq2  <- "GOFER_Results/DESeq2"
-  out_modules <- "GOFER_Results/Modules"
-  out_tables  <- "GOFER_Results/Tables"
-  out_figures <- "GOFER_Results/Figures"
-  out_rds     <- "GOFER_Results"   # used only by the optional saveRDS() lines
+  out_deseq2  <- "gofer_Results/DESeq2"
+  out_modules <- "gofer_Results/Modules"
+  out_tables  <- "gofer_Results/Tables"
+  out_figures <- "gofer_Results/Figures"
+  out_rds     <- "gofer_Results"   # used only by the optional saveRDS() lines
 
   # Analysis
   cpus               <- NULL   # NULL: all physical cores
-  namespace          <- "BP"
+  namespaces         <- "BP,MF,CC"   # GO namespaces tested; figures show BP
   score_methods      <- "mwu,fisher,pr"
   module_methods     <- "signed_kme_mwu"
   report_fdr         <- 0.05
@@ -76,7 +76,7 @@ library(GOFER)
 }
 
 ################################################################################
-# Run GOFER on the DESeq2 tables
+# Run GOfeR on the DESeq2 tables
 #
 # Every file in deseq2_dir is one table, named after the file.
 ################################################################################
@@ -84,7 +84,7 @@ library(GOFER)
   res_deseq2 <- enrich_scores(deseq2_dir, annotation_file,
                               config               = config_file,
                               go_file              = go_file,
-                              namespace            = namespace,
+                              namespace            = namespaces,
                               methods              = score_methods,
                               report_fdr           = report_fdr,
                               min_genes            = min_genes,
@@ -96,11 +96,11 @@ library(GOFER)
                               output_dir           = out_deseq2)
 
   # Optional: keep the result object for later sessions
-  #saveRDS(res_deseq2, file.path(out_rds, "GOFER_DESeq2.rds"))
+  #saveRDS(res_deseq2, file.path(out_rds, "gofer_DESeq2.rds"))
 }
 
 ################################################################################
-# Run GOFER on the WGCNA modules
+# Run GOfeR on the WGCNA modules
 #
 # One kME matrix per network. Networks take the names given in kme_files.
 ################################################################################
@@ -108,7 +108,7 @@ library(GOFER)
   res_modules <- enrich_modules(as.list(kme_files), annotation_file,
                                 config               = config_file,
                                 go_file              = go_file,
-                                namespace            = namespace,
+                                namespace            = namespaces,
                                 module_methods       = module_methods,
                                 report_fdr           = report_fdr,
                                 min_genes            = min_genes,
@@ -120,7 +120,7 @@ library(GOFER)
                                 output_dir           = out_modules)
 
   # Optional: keep the result object for later sessions
-  #saveRDS(res_modules, file.path(out_rds, "GOFER_Modules.rds"))
+  #saveRDS(res_modules, file.path(out_rds, "gofer_Modules.rds"))
 }
 
 ################################################################################
@@ -143,13 +143,17 @@ library(GOFER)
     write.table(deseq2_long, file.path(out_tables, "DESeq2_significant_terms.tsv"),
                 sep = "\t", quote = FALSE, row.names = FALSE)
 
-    # FDR of every term significant in at least one table: terms in rows,
-    # table|method|direction in columns
-    deseq2_wide <- unique(deseq2_long[, c("term_id", "term_name")])
-    deseq2_wide <- deseq2_wide[order(deseq2_wide$term_id), ]
+    # FDR of every term significant in at least one table: terms of all
+    # namespaces in rows, table|method|direction in columns
+    deseq2_wide <- unique(deseq2_long[, c("namespace", "term_id", "term_name")])
+    deseq2_wide <- deseq2_wide[order(deseq2_wide$namespace, deseq2_wide$term_id), ]
     for (k in results(res_deseq2)) {
-      tab <- results(res_deseq2, k)
-      deseq2_wide[[k]] <- signif(tab$fdr[match(deseq2_wide$term_id, tab$term_id)], 4)
+      deseq2_wide[[k]] <- NA_real_
+      for (ns in unique(deseq2_wide$namespace)) {
+        tab  <- results(res_deseq2, k, namespace = ns)
+        rows <- deseq2_wide$namespace == ns
+        deseq2_wide[[k]][rows] <- signif(tab$fdr[match(deseq2_wide$term_id[rows], tab$term_id)], 4)
+      }
     }
     write.table(deseq2_wide, file.path(out_tables, "DESeq2_term_fdr_matrix.tsv"),
                 sep = "\t", quote = FALSE, row.names = FALSE, na = "")
@@ -192,18 +196,22 @@ library(GOFER)
   }
 
   # Recurrence: number of modules in which each term is significant, one
-  # table per network
-  for (network in recurrence(res_modules)) {
-    write.table(recurrence(res_modules, network),
-                file.path(out_tables, paste0("Modules_recurrence_", network, ".tsv")),
-                sep = "\t", quote = FALSE, row.names = FALSE)
+  # table per namespace and network
+  for (ns in unique(modules_summary$namespace)) {
+    for (network in recurrence(res_modules, namespace = ns)) {
+      write.table(recurrence(res_modules, network, namespace = ns),
+                  file.path(out_tables, paste0("Modules_recurrence_", network, "_", ns, ".tsv")),
+                  sep = "\t", quote = FALSE, row.names = FALSE)
+    }
   }
 }
 
 ################################################################################
 # Figures: DESeq2
 #
-# A figure is skipped when its tables have no significant terms.
+# Figures show namespace BP; add namespace = "MF" or namespace = c("BP", "MF", "CC")
+# to a plot call for other namespaces. A figure is skipped when its tables
+# have no significant terms.
 ################################################################################
 {
   # Dot plot of all tables, one per method that was run

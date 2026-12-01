@@ -1,5 +1,5 @@
 #' @keywords internal
-#' @useDynLib GOFER, .registration = TRUE
+#' @useDynLib gofer, .registration = TRUE
 #' @importFrom Rcpp evalCpp
 #' @import Matrix
 #' @importFrom ggplot2 .data

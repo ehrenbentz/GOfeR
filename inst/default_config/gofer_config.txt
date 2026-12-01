@@ -1,0 +1,288 @@
+# GOfeR configuration file
+# 
+# One option per line: key = value. Lines starting with '#' are comments.
+# TRUE / FALSE for switches; comma-separated values for lists; NULL for not set.
+# Precedence: built-in defaults < this file < arguments of the function call.
+
+######################################################################
+# Basic options
+######################################################################
+
+# Output directory, created inside the working directory unless an absolute
+# path is given
+output_dir                    = gofer_results
+
+# Prefix of result file names. NULL: the name of each score table or kME
+# matrix
+output_prefix                 = NULL
+
+# GO namespaces tested, comma-separated: BP (biological process), MF
+# (molecular function), CC (cellular component). Each namespace is tested on
+# its own and written to its own subfolder of the output directory
+namespace                     = BP, MF, CC
+
+# Namespaces for which the figures of the option plots are written during the
+# run, comma-separated. The first one is also the namespace shown by
+# results(), themes() and the plot functions when no namespace is given
+plot_namespaces               = BP
+
+# Optional gene information file (tab- or comma-separated, with a header):
+# gene IDs in the first column and any further columns, for example gene
+# symbol and protein name. These columns are added to the gene tables. NULL:
+# none
+gene_info                     = NULL
+
+# Optional user-defined gene sets, tested like GO terms but without a
+# hierarchy and written to the subfolder SETS: a GMT file (set name,
+# description, genes; tab-separated; the format of MSigDB and Reactome
+# downloads) or a file with two tab-separated columns (set, gene). The gene
+# IDs must be those of the score tables or kME matrices. Every gene of a
+# table belongs to the universe of these tests. NULL: none
+gene_sets                     = NULL
+
+# Tests for score tables, comma-separated: mwu (Mann-Whitney U on ranks),
+# fisher (Fisher's exact test on genes with fisher_column <= threshold), pr
+# (average precision with a resampled null)
+methods                       = mwu
+
+# Tests for modules, comma-separated: fisher (module membership),
+# signed_kme_mwu, signed_kme_pr, unsigned_kme_mwu, unsigned_kme_pr. Signed
+# kME tests are for signed and signed hybrid networks; unsigned kME (|kME|)
+# tests are valid only for unsigned networks, because they rank genes that
+# follow the inverted eigengene together with genes that follow the eigengene
+module_methods                = signed_kme_mwu
+
+# mwu and pr direction. both: UP and DOWN, each corrected separately. up /
+# down: one of the two. enriched: one test toward high unsigned scores,
+# regardless of direction
+test_direction                = both
+
+# Program that produced the score tables: deseq2, edger or limma. It sets the
+# column names for the fold change, the test statistic, the p-value and the
+# adjusted p-value (DESeq2: log2FoldChange, stat, pvalue, padj. edgeR: logFC,
+# PValue, FDR. limma: logFC, t, P.Value, adj.P.Val). auto: recognized from
+# the column names of each table. The column options below override single
+# columns
+de_format                     = auto
+
+# Gene score for mwu and pr. NULL: for up and down the signed test statistic
+# (wald) when the table has one, otherwise signed_pvalue (edgeR, DESeq2
+# likelihood ratio tests); pvalue for enriched. wald: test statistic
+# (signed). signed_pvalue: -log10(p) * sign(log2FC). log2foldchange.
+# pval_signedlog2fc: -log10(p) * log2FC. pvalue: -log10(p), unsigned. raw:
+# score_column as given (signed)
+score_type                    = NULL
+
+# fisher: genes with fisher_column <= threshold form the significant set
+threshold                     = 0.05
+
+# fisher: column the threshold is applied to. NULL: the adjusted p-value
+# column of de_format (padj, FDR or adj.P.Val); genes without an adjusted
+# p-value (NA, as set by DESeq2 independent filtering) are not part of the
+# Fisher universe. Give the raw p-value column to threshold raw p-values
+fisher_column                 = NULL
+
+# Smallest GO category tested (number of genes in the universe)
+min_genes                     = 5
+
+# Largest GO category tested, as a fraction of the annotated scored genes.
+# NULL: no limit
+max_genes_fraction            = 0.1
+
+# Worker processes for parallel steps. NULL: all physical cores
+cpus                          = NULL
+
+# FDR used for the summary table and the module recurrence table (results are
+# not filtered)
+report_fdr                    = 0.05
+
+# Term reduction: group the significant terms of every result table into
+# themes, comma-separated methods. wang: semantic similarity from the GO
+# graph. ic: semantic similarity from the information content of the
+# annotations. slim: GO slim mapping. NULL: no reduction
+reduce_methods                = ic
+
+# Figures written to the FIGURES folder of the output directory (PNG),
+# comma-separated: dots (dot plot of the top terms per test), dendrogram
+# (significant terms clustered by shared genes), graph (significant terms in
+# the GO hierarchy; needs the Rgraphviz package), theme_dots (dot plot of the
+# themes from reduce_methods), theme_graph (themes in the GO hierarchy; needs
+# Rgraphviz), ranks (mwu and pr: positions of the genes of the top terms in
+# the ranked gene list). NULL: none
+plots                         = dots, theme_dots
+
+######################################################################
+# Advanced options
+######################################################################
+
+# P-value column of the score types pvalue, signed_pvalue and
+# pval_signedlog2fc (mwu and pr). NULL: from de_format
+pvalue_column                 = NULL
+
+# Fold-change column. NULL: from de_format
+fold_change_column            = NULL
+
+# Signed test statistic column (score_type wald). NULL: from de_format (stat
+# for DESeq2, t for limma, none for edgeR)
+wald_column                   = NULL
+
+# Score column for score_type raw
+score_column                  = NULL
+
+# Drop genes with NA in any pvalue or padj column (DESeq2 independent
+# filtering)
+respect_independent_filtering = FALSE
+
+# mwu: one two-sided test per category instead of one-sided tests
+two_sided                     = FALSE
+
+# Background genes. annotated: all scored genes with a GO annotation in the
+# namespace. retained: scored genes in at least one tested category
+universe                      = annotated
+
+# Propagate annotations through part_of relationships in addition to is_a
+propagate_part_of             = TRUE
+
+# GO ontology in OBO format. NULL: go.obo in the user cache directory of the
+# package. Downloaded if missing and replaced by the current release when
+# older than 30 days (see retain_go_obo)
+go_file                       = NULL
+
+# TRUE: use an existing go_file whatever its age
+retain_go_obo                 = FALSE
+
+# Lowest GO level tested (longest path from the root; root = 0)
+min_level                     = NULL
+
+# Highest GO level tested
+max_level                     = NULL
+
+# Largest GO category tested, as a number of genes. With max_genes_fraction
+# the smaller limit applies
+max_genes                     = NULL
+
+# Merge categories that share most of their genes (complete linkage on 1 -
+# shared / larger)
+reduce_redundancy             = FALSE
+
+# Dissimilarity at or below which categories are merged (reduce_redundancy
+# TRUE)
+cluster_cut_height            = 0.25
+
+# Random gene sets per category size for the average-precision null (first
+# stage)
+pr_resamples                  = 100000
+
+# Adaptive resampling: category sizes with an observed value below
+# pr_min_exceedances get ten times as many random sets, repeated up to this
+# number
+pr_max_resamples              = 1000000
+
+# Seed of the random gene sets; the same seed gives the same p-values on
+# every system and for any cpus or backend. NULL: a seed drawn from R's
+# random number generator, so set.seed() before the run fixes it; the seed
+# used is written to settings.txt
+pr_seed                       = 1
+
+# Observed values with fewer random sets at or above them are resampled
+# further (pr_max_resamples); beyond that the p-value comes from the
+# generalized Pareto tail
+pr_min_exceedances            = 10
+
+# Number of largest null values per category size used to fit the generalized
+# Pareto tail
+pr_tail_size                  = 250
+
+# reduce_methods wang and ic: terms are grouped by complete linkage so that
+# every pair in a theme has at least this similarity (0 to 1)
+similarity_threshold          = 0.4
+
+# reduce_methods wang and ic: lowest GO level of the term that defines a
+# theme. Two terms are grouped only if they share an ancestor at this level
+# or deeper, and a theme is named after the most specific such ancestor
+# shared by all its members (after its medoid when there is none). NULL:
+# min_level, or 3 when min_level is not set
+theme_min_level               = NULL
+
+# reduce_methods ic: rel (Schlicker relevance) or lin (Lin)
+ic_measure                    = rel
+
+# reduce_methods slim: GO subset defined in the GO file (subsetdef lines),
+# for example goslim_generic, goslim_pir, goslim_drosophila
+slim_subset                   = goslim_generic
+
+# plots ranks: most significant terms shown per result table
+ranks_top_terms               = 8
+
+# plots dots and theme_dots: most significant terms (themes) shown per test
+# (reduced automatically when more than dots_max_terms rows result)
+dots_top_terms                = 10
+
+# plots dots and theme_dots: largest number of rows in one dot plot
+dots_max_terms                = 60
+
+# plots dendrogram: largest number of significant terms shown
+dendrogram_top_terms          = 40
+
+# plots graph and theme_graph: most significant terms (themes) shown with all
+# their ancestors (heavy border); other significant terms among the ancestors
+# are filled as well
+graph_top_terms               = 10
+
+# plots graph: print the relation (is_a, part_of) on every edge
+graph_edge_labels             = TRUE
+
+# plots graph: print the GO ID in every box
+graph_term_ids                = TRUE
+
+# Figure colour of UP results (graph fill ramps from white to this colour
+# with significance; dendrogram labels)
+color_up                      = #B2182B
+
+# Figure colour of DOWN results
+color_down                    = #2166AC
+
+# Figure colour of results without direction (enriched, two-sided, Fisher,
+# modules)
+color_enriched                = #D7301F
+
+# plots graph: colour of is_a edges (solid)
+color_is_a                    = #555555
+
+# plots graph: colour of part_of edges (dashed)
+color_part_of                 = #2166AC
+
+# plots dots: colour scale from low to high significance; the name of an R
+# colour palette (see grDevices::hcl.pals(), for example viridis, inferno,
+# Reds) or two or more comma-separated colours (names or #RRGGBB)
+dots_colors                   = viridis
+
+# Resolution of the PNG figures
+plot_dpi                      = 600
+
+# kME matrix column holding the module assignment of each gene
+module_column                 = module_color
+
+# Prefix of the kME columns; the module name follows the prefix
+kme_prefix                    = kME
+
+# Modules not tested, comma-separated (exact names). NULL: test all
+exclude_modules               = grey
+
+# Keep the parsed ontology and propagated annotations in the user cache
+# directory of the package, so later runs with the same files skip parsing
+use_cache                     = TRUE
+
+# Write, for every result table with significant terms, the genes of each
+# significant term with the values the test used: score and rank (mwu, pr),
+# significance (fisher), or kME of the module members (modules)
+write_gene_tables             = TRUE
+
+# Write, for every term significant in a result table, all universe genes
+# annotated to it (term, semicolon-separated genes)
+write_gene_lists              = TRUE
+
+# Parallel backend. auto: forked workers on Linux and macOS, separate R
+# sessions on Windows. multicore, snow, serial
+backend                       = auto
+

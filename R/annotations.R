@@ -23,6 +23,7 @@
     }
     gene <- trimws(gene)
     tok  <- strsplit(trimws(field), "[;,|[:space:]]+")
+    .check_annotation_pairs(gene, tok, if (is.data.frame(annotations)) "data frame" else basename(annotations))
     data.frame(gene = rep(gene, lengths(tok)), id = unlist(tok, use.names = FALSE))
 }
 

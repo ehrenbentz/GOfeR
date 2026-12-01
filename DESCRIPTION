@@ -1,6 +1,6 @@
-Package: GOFER
+Package: gofer
 Type: Package
-Title: GOFER: Gene Ontology Functional Enrichment in R
+Title: GOfeR: Gene Ontology Functional Enrichment in R
 Version: 0.99.0
 Authors@R: person("Ehren", "Bentz", email = "ejb345@cornell.edu", role = c("aut", "cre"))
 Description: Tests Gene Ontology categories for enrichment in ranked gene
@@ -16,6 +16,7 @@ Depends: R (>= 4.5.0)
 Imports: methods, stats, utils, tools, parallel, graphics, grDevices, Matrix, BiocParallel, igraph, Rcpp, ggplot2
 LinkingTo: Rcpp
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, Rgraphviz, graph
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 biocViews: GeneSetEnrichment, GO, DifferentialExpression, GeneExpression, Network, Software
 Config/roxygen2/version: 8.1.1

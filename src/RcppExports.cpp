@@ -12,7 +12,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 
 // random_sets
 IntegerMatrix random_sets(int B, int N, int max_n, double seed);
-RcppExport SEXP _GOFER_random_sets(SEXP BSEXP, SEXP NSEXP, SEXP max_nSEXP, SEXP seedSEXP) {
+RcppExport SEXP _gofer_random_sets(SEXP BSEXP, SEXP NSEXP, SEXP max_nSEXP, SEXP seedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< int >::type B(BSEXP);
@@ -25,7 +25,7 @@ END_RCPP
 }
 // ap_null_chunk
 NumericMatrix ap_null_chunk(int B, int N, IntegerVector col_of, int n_sizes, double seed);
-RcppExport SEXP _GOFER_ap_null_chunk(SEXP BSEXP, SEXP NSEXP, SEXP col_ofSEXP, SEXP n_sizesSEXP, SEXP seedSEXP) {
+RcppExport SEXP _gofer_ap_null_chunk(SEXP BSEXP, SEXP NSEXP, SEXP col_ofSEXP, SEXP n_sizesSEXP, SEXP seedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< int >::type B(BSEXP);
@@ -39,7 +39,7 @@ END_RCPP
 }
 // pr_count_chunk
 void pr_count_chunk(NumericMatrix null_ap, NumericVector ap_obs, IntegerVector size_col, NumericVector counts, NumericMatrix top);
-RcppExport SEXP _GOFER_pr_count_chunk(SEXP null_apSEXP, SEXP ap_obsSEXP, SEXP size_colSEXP, SEXP countsSEXP, SEXP topSEXP) {
+RcppExport SEXP _gofer_pr_count_chunk(SEXP null_apSEXP, SEXP ap_obsSEXP, SEXP size_colSEXP, SEXP countsSEXP, SEXP topSEXP) {
 BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericMatrix >::type null_ap(null_apSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type ap_obs(ap_obsSEXP);
@@ -52,7 +52,7 @@ END_RCPP
 }
 // mica_ic
 NumericMatrix mica_ic(IntegerVector p, IntegerVector i, NumericVector ic);
-RcppExport SEXP _GOFER_mica_ic(SEXP pSEXP, SEXP iSEXP, SEXP icSEXP) {
+RcppExport SEXP _gofer_mica_ic(SEXP pSEXP, SEXP iSEXP, SEXP icSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< IntegerVector >::type p(pSEXP);
@@ -64,14 +64,14 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_GOFER_random_sets", (DL_FUNC) &_GOFER_random_sets, 4},
-    {"_GOFER_ap_null_chunk", (DL_FUNC) &_GOFER_ap_null_chunk, 5},
-    {"_GOFER_pr_count_chunk", (DL_FUNC) &_GOFER_pr_count_chunk, 5},
-    {"_GOFER_mica_ic", (DL_FUNC) &_GOFER_mica_ic, 3},
+    {"_gofer_random_sets", (DL_FUNC) &_gofer_random_sets, 4},
+    {"_gofer_ap_null_chunk", (DL_FUNC) &_gofer_ap_null_chunk, 5},
+    {"_gofer_pr_count_chunk", (DL_FUNC) &_gofer_pr_count_chunk, 5},
+    {"_gofer_mica_ic", (DL_FUNC) &_gofer_mica_ic, 3},
     {NULL, NULL, 0}
 };
 
-RcppExport void R_init_GOFER(DllInfo *dll) {
+RcppExport void R_init_gofer(DllInfo *dll) {
     R_registerRoutines(dll, NULL, CallEntries, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }

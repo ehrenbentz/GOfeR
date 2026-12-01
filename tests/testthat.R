@@ -1,4 +1,4 @@
 library(testthat)
-library(GOFER)
+library(gofer)
 
-test_check("GOFER")
+test_check("gofer")

@@ -34,9 +34,9 @@
     BiocParallel::MulticoreParam(workers = n)
 }
 
-#' Stop the worker sessions kept by GOFER
+#' Stop the worker sessions kept by GOfeR
 #'
-#' On Windows (or with \code{backend = "snow"}) GOFER starts separate R
+#' On Windows (or with \code{backend = "snow"}) GOfeR starts separate R
 #' sessions as workers the first time a run needs them and keeps them for
 #' later runs in the same R session. They end with the R session; this
 #' function ends them earlier.

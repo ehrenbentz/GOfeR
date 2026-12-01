@@ -1,0 +1,626 @@
+---
+title: "Fisher's exact test on differentially expressed genes"
+author: "Ehren Bentz"
+package: gofer
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Fisher's exact test on differentially expressed genes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 96, out.width = "100%")
+has_graphviz <- requireNamespace("Rgraphviz", quietly = TRUE)
+```
+
+# What this vignette covers
+
+GOfeR tests Gene Ontology (GO) terms for enrichment in differential
+expression results. This vignette covers **Fisher's exact test** on the
+differentially expressed genes of one or more comparisons, for example
+DESeq2 results.
+
+Fisher's exact test starts from a list of significant genes: the genes with
+an adjusted p-value at or below a threshold. For each GO term the test asks
+whether the term holds more significant genes than expected from its size
+(one-sided, over-representation). The direction of the expression difference
+is not used.
+
+Use this method when the question is about the genes that pass a significance
+cutoff. Genes just above the cutoff count the same as genes with no
+difference at all, so the result depends on the cutoff.
+
+This vignette is complete on its own: it goes from the input files to the
+result tables, themes and figures of this one method, and ends with a script
+to copy for your own data. The other methods have their own vignettes:
+
+- *Mann-Whitney U test on differential expression results*
+- *Precision-recall test on differential expression results*
+- *Co-expression modules: Mann-Whitney U test on signed kME*
+- *Co-expression modules: Fisher's exact test on module membership*
+- *Co-expression modules: precision-recall test on signed kME*
+
+# Installation
+
+```{r install, eval = FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+BiocManager::install("gofer")
+```
+
+The GO graph figure uses the Bioconductor package Rgraphviz, which is
+optional:
+
+```{r install-graphviz, eval = FALSE}
+BiocManager::install("Rgraphviz")
+```
+
+# Input files
+
+GOfeR needs two files: a table of differential expression results and a table
+of GO annotations. The Gene Ontology itself is downloaded by GOfeR.
+
+The example files shipped with GOfeR are simulated: 2,000 made-up genes are
+annotated to real GO terms, and the results are built so that some groups of
+terms are enriched. They show the file formats and the output, and carry no
+biological meaning.
+
+## Differential expression results
+
+One table per comparison, with gene IDs in the row names or in the first
+column. A table written from a DESeq2 result with `write.table()` has the
+right form. The example table holds 2,000 genes:
+
+```{r input-scores}
+example_dir <- system.file("example_data", package = "gofer")
+deseq2_file <- file.path(example_dir, "example_DESeq2_results.tsv")
+head(read.delim(deseq2_file))
+```
+
+Fisher's exact test reads the column `padj`, the adjusted p-value of DESeq2
+(option `fisher_column`). Genes without a value in that column are not part
+of the test: DESeq2 sets `padj` to `NA` for genes removed by independent
+filtering, and those genes are neither significant nor background.
+
+Result tables of edgeR and limma are recognized by their column names as
+well (option `de_format`). The threshold is then
+applied to `FDR` (edgeR) or `adj.P.Val` (limma). A table of any other origin works
+when its columns are named with the options listed at the end of this
+vignette.
+
+`enrich_scores()` accepts any of the following as its first argument:
+
+- one file;
+- a directory, in which every file is one comparison named after the file;
+- a `DESeqResults` object or a data frame;
+- a named list of files, `DESeqResults` objects or data frames, for example
+  `list(treated_vs_control = res1, late_vs_early = res2)`.
+
+Every comparison is analysed with its own gene universe.
+
+## GO annotations
+
+A text file with one gene per line: the gene ID, a tab, and the GO terms of
+the gene separated by semicolons. A data frame with a gene column and a GO
+column of the same form is accepted as well. Terms of all three namespaces
+can be in the same file; GOfeR uses the terms of the namespace being tested.
+
+```{r input-annotations}
+annotation_file <- file.path(example_dir, "example_GO_annotations.tsv")
+substr(readLines(annotation_file, n = 3), 1, 70)
+```
+
+Annotations are propagated to all ancestor terms through `is_a` and `part_of`
+relations, so a gene annotated to a specific term also counts for every
+broader term above it.
+
+## Gene Ontology
+
+GOfeR downloads the current `go.obo` from the Gene Ontology Consortium, keeps
+it in the user cache directory, and replaces it when it is older than 30
+days. No argument is needed. The option `go_file` names a GO file of your
+own, and `retain_go_obo = TRUE` keeps an existing file whatever its age.
+
+# Run the test
+
+```{r run}
+library(gofer)
+
+output_dir <- file.path(tempdir(), "gofer_Fisher")
+
+res <- enrich_scores(deseq2_file, annotation_file,
+                     methods    = "fisher",
+                     threshold  = 0.05,
+                     cpus       = 2,
+                     output_dir = output_dir)
+```
+
+- `methods = "fisher"` selects Fisher's exact test.
+- `threshold = 0.05` is the cutoff on `padj` that defines the significant
+  genes. It is the default and is written out here because it is the central
+  choice of this method.
+
+- All three GO namespaces are tested: biological process (BP), molecular
+  function (MF) and cellular component (CC). Each is tested on its own and
+  written to its own subfolder of the output directory. `namespace = "BP"`
+  limits a run to one namespace.
+- `cpus = 2` keeps this vignette light. The default is all physical cores.
+- `output_dir` is a temporary directory here. For your own data give a name
+  such as `"gofer_Fisher"`; the directory is created inside the working directory.
+
+The messages show the GO release, the size of the gene universe, the number
+of GO terms tested and the files written.
+
+Printing the result gives an overview:
+
+```{r show}
+res
+```
+
+# Results
+
+## Summary
+
+```{r summary}
+summary(res)
+```
+
+One row per namespace and comparison. `n_tests` is the number of GO terms tested,
+`n_universe` the number of genes in the test (genes with an adjusted p-value
+and a GO annotation in the namespace), and `n_significant` the number of
+terms at or below `fdr_cutoff`. The direction is always `enriched`, because
+the test does not separate up from down. The messages of the run state how
+many genes passed the threshold.
+
+## The three namespaces
+
+The summary and `significant_terms()` cover all namespaces of the run.
+`results()`, `themes()` and the figures show BP unless another namespace is
+named with `namespace`:
+
+```{r namespaces}
+head(results(res, "example_DESeq2_results", "fisher", "enriched", namespace = "CC"))
+```
+
+## Result tables
+
+Each result table holds every tested GO term, sorted by FDR. `results()`
+without further arguments lists the tables, and the parts of a name select
+one table:
+
+```{r results}
+results(res)
+tab <- results(res, "example_DESeq2_results", "fisher", "enriched")
+head(tab)
+```
+
+- `level`: the GO level of the term (longest path to the root).
+- `n_genes`: number of universe genes annotated to the term.
+- `n_sig_genes`: number of significant genes annotated to the term.
+- `enrichment_ratio`: the fraction of significant genes in the term divided
+  by the fraction of significant genes in the universe. A value of 2 means
+  twice as many as expected.
+- `odds_ratio`: the odds ratio of the 2 x 2 table.
+- `p_value` and `fdr`: the one-sided test and its Benjamini-Hochberg
+  correction over all terms of this table.
+- `n_universe` and `n_sig_universe`: number of genes in the test and number
+  of significant genes among them.
+
+The table is a data frame and can be viewed in RStudio with `View(tab)`.
+
+## Significant terms in one table
+
+`significant_terms()` returns the significant terms of every result table in
+one data frame. With no rows it returns an empty data frame.
+
+```{r significant}
+sig <- significant_terms(res)
+dim(sig)
+head(sig)
+```
+
+## Genes of the significant terms
+
+`term_genes()` lists the genes behind the significant terms of one result
+table, with the values the test used:
+
+```{r genes}
+gene_table <- term_genes(res, "example_DESeq2_results", "fisher", "enriched")
+head(gene_table)
+```
+
+- `significant`: whether the gene passed the threshold. The significant
+  genes of each term are listed first.
+- The remaining columns are the fold change, statistic and p-values of the
+  input table.
+
+One term is selected with `terms`, by GO ID or by name:
+
+```{r genes-one}
+one_term <- term_genes(res, "example_DESeq2_results", "fisher", "enriched", terms = gene_table$term_id[1])
+nrow(one_term)
+```
+
+The same tables are written to the `GENE_TABLES` folder, one file per result
+table.
+
+## Multifunctionality
+
+Genes annotated to many terms can make many terms significant in any
+experiment. GOfeR reports two diagnostics and changes no p-value:
+
+- `multifunctionality` in every result table: the mean multifunctionality
+  rank of the genes of the term, on a scale from 0 to 1. A random gene set
+  has about 0.5. Terms close to 1 consist of heavily annotated genes.
+- `mf_correlation` in `summary()`: the Spearman correlation between the gene
+  scores of the test and gene multifunctionality. A value far from 0 means
+  that the gene ranking itself favours heavily annotated genes.
+
+# Themes
+
+A long list of significant terms contains many near-duplicates. GOfeR groups
+the significant terms of each result table into themes by semantic similarity
+(option `reduce_methods`, default `ic`: similarity from the information
+content of the terms in your annotations). No p-value is changed.
+
+```{r themes}
+themes(res)
+theme_table <- themes(res, "example_DESeq2_results", "fisher", "enriched", "ic")
+head(theme_table[, c("theme_id", "theme_name", "n_terms", "n_genes", "min_fdr")])
+```
+
+- `theme_name`: the most specific GO term that is an ancestor of every
+  member of the theme. Broad terms are not used as theme names (option
+  `theme_min_level`).
+- `n_terms`: number of significant terms in the theme.
+- `n_genes`: number of genes annotated to at least one member term.
+- `min_fdr`: smallest FDR among the members.
+
+`theme_members()` gives the terms of each theme, and `all_themes()` the
+themes of every result table in one data frame:
+
+```{r theme-members}
+members <- theme_members(res, "example_DESeq2_results", "fisher", "enriched", "ic")
+head(members[, c("theme_id", "theme_name", "term_name", "fdr")])
+dim(all_themes(res))
+```
+
+Other reduction methods are `wang` (similarity from the structure of the GO
+graph) and `slim` (mapping to a GO slim). Several can be given at once, for
+example `reduce_methods = "ic,slim"`, and `reduce_methods = NULL` turns the
+step off.
+
+# Figures
+
+Every run writes two figures per comparison to the `FIGURES` folder of
+namespace BP, as PNG files at 600 dpi: a dot plot of the top terms and a
+dot plot of the themes. The option `plots` selects the figures written during
+a run, for example `plots = "dots,dendrogram,graph,theme_dots,theme_graph"`,
+or `plots = NULL` for none.
+
+The same figures can be drawn from the result object at any time. With the
+argument `file` a figure is written as a PNG file; without it, the figure is
+drawn on the current graphics device, as in this vignette. Every figure has a
+default title, which `title = "My title"` replaces and `title = FALSE`
+removes.
+
+## Dot plot of the top terms
+
+One column per result table of the comparison. Dot size is the number of
+genes in the term, and colour is the significance.
+
+```{r dots, fig.width = 7, fig.height = 3.2}
+plot_dots(res, "example_DESeq2_results", top_terms = 10)
+```
+
+## Several namespaces in one figure
+
+The dot plots take one or more namespaces and draw one panel per namespace:
+
+```{r dots-namespaces, fig.width = 7, fig.height = 5.5}
+plot_dots(res, "example_DESeq2_results", namespace = c("BP", "MF", "CC"), top_terms = 4)
+```
+
+The dendrogram and the graphs are drawn once per namespace.
+
+## Dot plot of the themes
+
+One row per theme. Dot size is the number of significant terms in the theme,
+and colour is the smallest FDR among them.
+
+```{r theme-dots, fig.width = 7, fig.height = 3}
+plot_theme_dots(res, "example_DESeq2_results", top_themes = 10)
+```
+
+## Dendrogram of significant terms
+
+Significant terms clustered by the genes they share. Terms that join close to
+the right share most of their genes. The number after each term is its number
+of genes, and the type face shows significance.
+
+```{r dendrogram, fig.width = 9, fig.height = 2.9}
+plot_dendrogram(res, "example_DESeq2_results", "fisher", "enriched", top_terms = 25)
+```
+
+## GO graph
+
+The most significant terms with all their ancestors in the GO hierarchy.
+Filled boxes are significant terms, and the terms that define the graph have
+a heavy border. This figure needs the package Rgraphviz.
+
+```{r graph, eval = has_graphviz, fig.width = 9, fig.height = 7.5}
+plot_go_graph(res, "example_DESeq2_results", "fisher", "enriched", top_terms = 5)
+```
+
+`plot_theme_graph()` draws the same kind of graph with one box per theme. To
+write any of these figures to a file, add `file`, for example
+`plot_go_graph(res, "example_DESeq2_results", "fisher", "enriched", file = "go_graph.png")`.
+
+# Output files
+
+The output directory holds one folder per namespace, the settings and the
+log of the run:
+
+```{r files}
+list.files(output_dir)
+```
+
+Each namespace folder has the same content:
+
+```{r files-namespace}
+list.files(file.path(output_dir, "BP"), recursive = TRUE)
+```
+
+- `FISHER/ENRICHED`: one result table per comparison.
+- `GENE_TABLES`: the genes of every significant term with the values the test
+  used.
+- `GENE_LISTS`: every significant term with all its genes on one line.
+- `THEMES`: the theme table and the member table of every result table.
+- `FIGURES`: the figures of the run (namespace BP, option `plot_namespaces`).
+- `summary_...tsv`: the number of tests and significant terms per result
+  table.
+- `settings.txt`: every option of the run with its value and where the value
+  came from. The file can be passed back with `config =` to repeat the run.
+- `run_log.txt`: the messages of the run.
+
+Numbers in the files are written with four significant digits. The result
+object keeps full precision.
+
+# Optional inputs
+
+## Gene symbols and descriptions
+
+The option `gene_info` names a file or data frame with gene IDs in the first
+column and any further columns, for example gene symbol and protein name.
+These columns are added to the tables of `term_genes()` and to the files of
+the `GENE_TABLES` folder.
+
+```{r gene-info}
+gene_info_file <- file.path(example_dir, "example_gene_info.tsv")
+head(read.delim(gene_info_file), 3)
+```
+
+## User-defined gene sets
+
+The option `gene_sets` names gene sets of your own, which are tested like GO
+terms but have no hierarchy: a GMT file (set name, description, genes;
+tab-separated), a file or data frame with a set column and a gene column, or
+a named list of gene ID vectors. Collections distributed as GMT files, such
+as the MSigDB Hallmark sets and Reactome pathways, can be used directly when
+their gene IDs are those of your tables.
+
+```{r gene-sets-file}
+gene_set_file <- file.path(example_dir, "example_gene_sets.gmt")
+substr(readLines(gene_set_file, n = 3), 1, 70)
+```
+
+Given together with GO annotations, the gene sets are tested in addition to
+the GO namespaces. Without annotations, as here, only the gene sets are
+tested:
+
+```{r gene-sets-run}
+res_sets <- enrich_scores(deseq2_file,
+                          methods    = "fisher",
+                          threshold  = 0.05,
+                          gene_sets  = gene_set_file,
+                          gene_info  = gene_info_file,
+                          cpus       = 2,
+                          output_dir = file.path(tempdir(), "gofer_Fisher_gene_sets"))
+res_sets
+head(results(res_sets, "example_DESeq2_results", "fisher", "enriched"))
+head(term_genes(res_sets, "example_DESeq2_results", "fisher", "enriched"))
+```
+
+The results are written to the subfolder `SETS` of the output directory. In
+a result that also holds GO namespaces, `namespace = "SETS"` selects the gene
+sets in `results()`, `term_genes()` and the plot functions. Every gene of a
+table belongs to the universe of these tests. Themes and GO graphs are not
+available for gene sets.
+
+## Gene lists
+
+`enrich_genes()` runs Fisher's exact test for genes selected by any
+criterion, for example a cluster or the significant genes of another
+analysis. Each list is compared with the other genes of `background`, which
+holds the genes the list was selected from.
+
+```{r gene-list}
+de_table <- read.delim(deseq2_file)
+up_genes <- rownames(de_table)[which(de_table$pvalue <= 0.01 & de_table$log2FoldChange > 0)]
+length(up_genes)
+
+res_list <- enrich_genes(list(up_genes = up_genes), annotation_file,
+                         background = rownames(de_table),
+                         namespace  = "BP",
+                         cpus       = 2,
+                         output_dir = file.path(tempdir(), "gofer_gene_list"))
+head(results(res_list, "up_genes", "fisher", "enriched"))
+```
+
+Several lists are given as a named list. `gene_sets` and `gene_info` apply
+as above.
+
+
+# Options
+
+Options are given as arguments, as in the call above. `write_config()` writes
+a file that lists every option with its default and a description:
+
+```{r config}
+config_file <- file.path(tempdir(), "gofer_config.txt")
+write_config(config_file)
+head(readLines(config_file), 12)
+```
+
+Such a file can be edited and passed with `config = "gofer_config.txt"`.
+Arguments in the call take precedence over the file, and the file takes
+precedence over the defaults.
+
+The options that matter most for this method:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `de_format` | `auto` | Program that produced the tables: `deseq2`, `edger` or `limma`. `auto` recognizes it from the column names. |
+| `threshold` | 0.05 | Genes with `fisher_column` at or below this value are the significant genes. |
+| `fisher_column` | from `de_format` | Column the threshold is applied to: by default the adjusted p-value column of the format. Give the raw p-value column to threshold raw p-values; all scored genes are then part of the test. |
+| `namespace` | `BP,MF,CC` | GO namespaces tested. Each is tested on its own. |
+| `plot_namespaces` | `BP` | Namespaces whose figures are written during the run. The first one is the namespace shown when no `namespace` is given. |
+| `min_genes` | 5 | Smallest term tested, in genes of the universe. |
+| `max_genes_fraction` | 0.1 | Largest term tested, as a fraction of the universe. |
+| `min_level` | not set | Lowest GO level tested. The level of a term is its longest path to the root, so `min_level = 3` leaves out the broadest terms. |
+| `report_fdr` | 0.05 | FDR for the summary, themes, gene lists and figures. Result tables always hold every tested term. |
+| `cpus` | all physical cores | Number of worker processes. |
+| `output_dir` | `gofer_results` | Output directory, created inside the working directory. |
+
+# Complete script
+
+The script below runs this method from start to finish on your own data.
+Change the values in the Setup section and run it. A result object can be
+kept for later sessions with the `saveRDS()` line, which is commented out
+because a run is fast to repeat.
+
+```{r script, eval = FALSE}
+###
+# GO enrichment of differentially expressed genes: Fisher's exact test
+###
+setwd("/path/to/working/directory")
+
+# Clear environment, graphics, and console. Collect garbage
+{
+  rm(list = ls())
+  graphics.off()
+  cat("\014")
+  gc()
+}
+
+# Load libraries
+library(gofer)
+
+################################################################################
+# Setup
+################################################################################
+{
+  # Inputs: one file, or a directory with one file per comparison
+  deseq2_input    <- "/path/to/DESeq2_results"
+  annotation_file <- "/path/to/GO_annotations.tsv"
+
+  # Outputs
+  output_dir  <- "gofer_Fisher"
+  out_tables  <- file.path(output_dir, "Tables")
+  out_figures <- file.path(output_dir, "Figures")
+
+  # Analysis
+  namespaces <- "BP,MF,CC"   # GO namespaces tested; figures show BP
+  report_fdr <- 0.05
+  threshold  <- 0.05   # genes with padj <= threshold are significant
+  cpus       <- NULL   # NULL: all physical cores
+
+  # Comparison shown in the detailed figures
+  focal_table     <- "name_of_one_comparison"
+
+  dir.create(out_tables,  showWarnings = FALSE, recursive = TRUE)
+  dir.create(out_figures, showWarnings = FALSE, recursive = TRUE)
+}
+
+################################################################################
+# Run Fisher's exact test
+################################################################################
+{
+  res <- enrich_scores(deseq2_input, annotation_file,
+                       methods    = "fisher",
+                       threshold  = threshold,
+                       namespace  = namespaces,
+                       report_fdr = report_fdr,
+                       cpus       = cpus,
+                       output_dir = output_dir)
+
+  # Optional: keep the result object for later sessions
+  #saveRDS(res, file.path(output_dir, "gofer_fisher.rds"))
+}
+
+################################################################################
+# Tables
+################################################################################
+{
+  # Number of significant terms per comparison
+  write.table(summary(res), file.path(out_tables, "summary.tsv"),
+              sep = "\t", quote = FALSE, row.names = FALSE)
+
+  # Significant terms of all comparisons in one table
+  sig <- significant_terms(res)
+  if (nrow(sig) > 0) {
+    write.table(sig, file.path(out_tables, "significant_terms.tsv"),
+                sep = "\t", quote = FALSE, row.names = FALSE)
+  }
+
+  # Themes of all comparisons in one table
+  theme_table <- all_themes(res)
+  if (nrow(theme_table) > 0) {
+    write.table(theme_table, file.path(out_tables, "themes.tsv"),
+                sep = "\t", quote = FALSE, row.names = FALSE)
+  }
+}
+
+################################################################################
+# Figures
+#
+# Figures show namespace BP; add namespace = "MF" or
+# namespace = c("BP", "MF", "CC") to a plot call for other namespaces.
+# A figure is skipped when its tables have no significant terms.
+################################################################################
+{
+  # All comparisons side by side
+  plot_dots(res, file = file.path(out_figures, "all_comparisons_dots.png"))
+  if (nrow(theme_table) > 0) {
+    plot_theme_dots(res, file = file.path(out_figures, "all_comparisons_theme_dots.png"))
+  }
+
+  # One comparison in detail
+  focal_key <- paste(focal_table, "fisher", "enriched", sep = "|")
+  if (focal_key %in% results(res)) {
+    plot_dendrogram(res, focal_table, "fisher", "enriched",
+                    file = file.path(out_figures, "focal_dendrogram.png"))
+    plot_go_graph(res, focal_table, "fisher", "enriched",
+                  file = file.path(out_figures, "focal_go_graph.png"))
+    if (nrow(theme_table) > 0) {
+      plot_theme_graph(res, focal_table, "fisher", "enriched",
+                       file = file.path(out_figures, "focal_theme_graph.png"))
+    }
+  } else {
+    message("No result table '", focal_key, "'; detailed figures skipped")
+  }
+}
+
+stop_workers()
+```
+
+# Session information
+
+```{r session}
+sessionInfo()
+```
