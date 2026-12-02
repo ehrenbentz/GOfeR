@@ -28,10 +28,15 @@
         return(genes)
     }
     gd <- x@info$gene_data[[parts[1]]]
+    out <- data.frame(gene = gd$gene)
+    out$module_member <- gd[[paste0("member|", parts[2])]]
     kme <- gd[[paste0(x@settings$kme_prefix, parts[2])]]
-    if (startsWith(parts[3], "unsigned")) kme <- abs(kme)
-    data.frame(gene = gd$gene, module_member = gd$module == parts[2], kME = kme,
-               rank = rank(-kme, ties.method = "min"))
+    if (!is.null(kme)) {
+        if (startsWith(parts[3], "unsigned")) kme <- abs(kme)
+        out$kME <- kme
+        out$rank <- rank(-kme, ties.method = "min")
+    }
+    out
 }
 
 ## Term IDs from IDs or names of one result table.
@@ -67,7 +72,8 @@
     out <- lapply(seq_along(sets), function(i) {
         g <- genes[genes$gene %in% sets[[i]], , drop = FALSE]
         if (!nrow(g)) return(NULL)
-        g <- if (!is.null(g$rank)) g[order(g$rank), , drop = FALSE] else g[order(!g$significant), , drop = FALSE]
+        first <- if (!is.null(g$rank)) g$rank else if (!is.null(g$significant)) !g$significant else !g$module_member
+        g <- g[order(first), , drop = FALSE]
         cbind(info[rep(i, nrow(g)), , drop = FALSE], g)
     })
     out <- do.call(rbind, out)
@@ -110,6 +116,9 @@
 #' Module runs: every universe gene of the term with its kME to the module,
 #' the rank of that kME among all genes and whether the gene is a member of
 #' the module. The files written during a run hold the module members only.
+#' When module membership is not given, the column is left out and the
+#' files hold all genes of each term. For fisher on membership alone, the
+#' table has no kME and lists the members first.
 #'
 #' With the option \code{gene_info} (a file or data frame with gene IDs in
 #' the first column), its further columns, for example gene symbol and

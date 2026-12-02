@@ -4,14 +4,22 @@
 \alias{enrich_modules}
 \title{GO enrichment of WGCNA co-expression modules}
 \usage{
-enrich_modules(kme, annotations = NULL, ..., config = NULL)
+enrich_modules(
+  kme = NULL,
+  annotations = NULL,
+  modules = NULL,
+  ...,
+  config = NULL
+)
 }
 \arguments{
-\item{kme}{A kME matrix file (gene IDs in the first column, a module
-column, one \code{kME<module>} column per module), a directory of such
-files (one network each), a data frame, or a named list of these.}
+\item{kme}{kME values (see the section kME values), or NULL for
+\code{fisher} on module membership alone.}
 
 \item{annotations}{Gene-to-GO annotations (see \code{\link{enrich_scores}}).}
+
+\item{modules}{Optional module membership (see the section Module
+membership).}
 
 \item{...}{Options as \code{key = value}; see \code{\link{write_config}}.}
 
@@ -33,6 +41,48 @@ signed or absolute kME of all genes, upward), \code{signed_kme_pr} and
 recurrence table per network counts the modules in which each term is
 significant.
 }
+\section{kME values}{
+
+\code{kme} holds the kME of every gene of the network to every module, in
+one of these forms:
+\itemize{
+  \item A kME matrix (file or data frame): gene IDs in the first column or
+    in the row names (the output of \code{WGCNA::signedKME()} can be passed
+    as it is) and one kME column per module, named \code{kME<module>},
+    \code{kME_<module>}, \code{kME.<module>}, \code{kME-<module>} or by
+    the module alone.
+  \item A directory with one file per module, each with gene IDs in the
+    first column and kME in the second. The module is named by the column
+    header (\code{kMEblue}, or headers that differ between the files),
+    otherwise by the file name (\code{kME_blue.tsv}, \code{blue.tsv}).
+    Every file must hold all genes of the network, not only the members
+    of its module, because the kME tests rank all genes.
+  \item A directory of kME matrices, or a named vector or list of the
+    forms above: one network each.
+}
+}
+
+\section{Module membership}{
+
+The module of each gene is needed for \code{fisher} only. With it, the kME
+tests also report the number of module members, and gene tables mark the
+members. It is taken from \code{modules}, else from the column
+\code{module_color} of a kME matrix (option \code{module_column}).
+\code{modules} takes one of these forms, each holding all genes of the
+network:
+\itemize{
+  \item A file or data frame with gene IDs in the first column and the
+    module of each gene in the second.
+  \item A directory with one file per module, each with gene IDs in the
+    first column and 1 (member) or 0 in the second. A gene can be a member
+    of several modules.
+  \item A named list of these for several networks, with the names of the
+    networks of \code{kme}.
+}
+With \code{module_methods = "fisher"}, \code{kme} can be NULL; the genes
+of \code{modules} are then the genes of the network.
+}
+
 \examples{
 ext <- system.file("example_data", package = "gofer")
 res <- enrich_modules(file.path(ext, "example_kME_matrix.tsv"),

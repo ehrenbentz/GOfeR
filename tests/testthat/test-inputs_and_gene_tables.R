@@ -78,6 +78,7 @@ test_that("module gene tables give kME and membership", {
     expect_true(all(c("gene", "module_member", "kME", "rank") %in% names(tg)))
     expect_equal(tg$kME, kme$kMEturquoise[match(tg$gene, kme$gene_id)])
     expect_equal(tg$module_member, kme$module_color[match(tg$gene, kme$gene_id)] == "turquoise")
+    expect_equal(names(tg)[4:7], c("gene", "module_member", "kME", "rank"))
     written <- read.delim(file.path(tempdir(), "test_gene_tables_modules", "BP", "GENE_TABLES",
                                     "example_kME_matrix_turquoise_signed_kme_mwu_BP_term_genes.tsv"))
     expect_true(all(written$module_member))
@@ -118,7 +119,7 @@ test_that("input problems are reported with their cause", {
                                                 output_dir = file.path(tempdir(), dir), ...)
     renamed <- kme
     names(renamed)[2] <- "module"
-    expect_error(mod(renamed, "test_err_kme"), "option module_column")
+    expect_error(mod(renamed, "test_err_kme", module_methods = "fisher"), "option module_column")
     expect_gt(length(results(mod(renamed, "test_ok_kme", module_column = "module"))), 0)
     not_kme <- kme
     not_kme$kMEblue <- not_kme$kMEblue * 10
@@ -128,4 +129,120 @@ test_that("input problems are reported with their cause", {
     expect_error(mod(no_prefix, "test_err_kme3"), "option kme_prefix")
     missing_col <- kme[, names(kme) != "kMEbrown"]
     expect_warning(mod(missing_col, "test_warn_kme"), "no kME column for module\\(s\\) 'brown'")
+})
+
+test_that("kME matrices are read with any header style and without a module column", {
+    kme <- read.delim(file.path(ext, "example_kME_matrix.tsv"))
+    mod <- function(k, dir, ...) enrich_modules(k, ann, namespace = "BP", cpus = 1, reduce_methods = NULL, plots = NULL,
+                                                output_dir = file.path(tempdir(), dir), ...)
+    ref <- mod(kme, "test_kme_ref", module_methods = "signed_kme_mwu,fisher")
+    ref_p <- results(ref, "modules", "blue", "signed_kme_mwu")$p_value
+    for (style in c("kME_", "kME.", "kME-", "KME_", "")) {
+        styled <- kme
+        names(styled) <- sub("^kME", style, names(styled))
+        res <- mod(styled, paste0("test_kme_style_", match(style, c("kME_", "kME.", "kME-", "KME_", ""))),
+                   module_methods = "signed_kme_mwu,fisher")
+        expect_equal(names(res@runs$BP@results), names(ref@runs$BP@results))
+        expect_equal(results(res, "modules", "blue", "signed_kme_mwu")$p_value, ref_p)
+        expect_equal(results(res, "modules", "blue", "fisher")$p_value, results(ref, "modules", "blue", "fisher")$p_value)
+    }
+    ## without the module column: kME tests run, fisher does not
+    bare <- kme[, names(kme) != "module_color"]
+    res <- mod(bare, "test_kme_no_module")
+    expect_equal(results(res, "modules", "blue", "signed_kme_mwu")$p_value, ref_p)
+    expect_true(all(is.na(summary(res)$module_members)))
+    tg <- term_genes(res, "modules", "blue", "signed_kme_mwu")
+    expect_false("module_member" %in% names(tg))
+    expect_gt(nrow(tg), 0)
+    expect_error(mod(bare, "test_kme_no_module2", module_methods = "fisher"), "fisher needs the module of each gene")
+    ## the output of signedKME: genes in the row names, also when written with write.table
+    wgcna <- data.frame(kme[, startsWith(names(kme), "kME")], row.names = kme$gene_id)
+    expect_equal(results(mod(wgcna, "test_kme_rownames"), "modules", "blue", "signed_kme_mwu")$p_value, ref_p)
+    f <- file.path(tempdir(), "wgcna_kme.txt")
+    write.table(wgcna, f, sep = "\t", quote = FALSE)
+    expect_equal(results(mod(f, "test_kme_rownames_file"), "wgcna_kme", "blue", "signed_kme_mwu")$p_value, ref_p)
+    csv <- file.path(tempdir(), "kme_matrix.csv")
+    write.csv(kme, csv, row.names = FALSE)
+    expect_equal(results(mod(csv, "test_kme_csv"), "kme_matrix", "blue", "signed_kme_mwu")$p_value, ref_p)
+    ## module names that do not agree
+    numbered <- kme
+    names(numbered)[3:5] <- c("kME1", "kME2", "kME3")
+    expect_error(mod(numbered, "test_kme_numbered"), "module names must agree")
+})
+
+test_that("kME and membership are read from one file per module", {
+    kme <- read.delim(file.path(ext, "example_kME_matrix.tsv"))
+    mods <- c("turquoise", "blue", "brown")
+    mod <- function(k, dir, ...) enrich_modules(k, ann, namespace = "BP", cpus = 1, reduce_methods = NULL, plots = NULL,
+                                                output_dir = file.path(tempdir(), dir), ...)
+    ref <- mod(kme, "test_pm_ref", module_methods = "signed_kme_mwu,fisher")
+    ref_mwu <- results(ref, "modules", "blue", "signed_kme_mwu")
+    ref_fisher <- results(ref, "modules", "blue", "fisher")
+
+    ## kME: files named by module, without header, genes in another order
+    kme_dir <- file.path(tempdir(), "net_a")
+    dir.create(kme_dir, showWarnings = FALSE)
+    for (m in mods) {
+        one <- kme[sample(nrow(kme)), c("gene_id", paste0("kME", m))]
+        write.table(one, file.path(kme_dir, paste0("kME_", m, ".tsv")), sep = "\t", quote = FALSE,
+                    row.names = FALSE, col.names = FALSE)
+    }
+    res <- mod(kme_dir, "test_pm_kme")
+    expect_setequal(names(res@runs$BP@results), paste0("net_a|", mods, "|signed_kme_mwu"))
+    got <- results(res, "net_a", "blue", "signed_kme_mwu")
+    expect_equal(got$p_value[match(ref_mwu$term_id, got$term_id)], ref_mwu$p_value)
+    ## headers with the module name win over the file names
+    hdr_dir <- file.path(tempdir(), "net_b")
+    dir.create(hdr_dir, showWarnings = FALSE)
+    for (i in seq_along(mods))
+        write.csv(kme[, c("gene_id", paste0("kME", mods[i]))], file.path(hdr_dir, paste0("file", i, ".csv")), row.names = FALSE)
+    expect_equal(names(mod(hdr_dir, "test_pm_hdr")@runs$BP@results), paste0("net_b|", mods, "|signed_kme_mwu"))
+    ## one file of one module
+    single <- mod(file.path(kme_dir, "kME_blue.tsv"), "test_pm_single")
+    expect_equal(names(single@runs$BP@results), "kME_blue|blue|signed_kme_mwu")
+    ## files with the module members only are refused
+    part_dir <- file.path(tempdir(), "net_c")
+    dir.create(part_dir, showWarnings = FALSE)
+    for (m in mods)
+        write.table(kme[kme$module_color == m, c("gene_id", paste0("kME", m))], file.path(part_dir, paste0(m, ".tsv")),
+                    sep = "\t", quote = FALSE, row.names = FALSE)
+    expect_error(mod(part_dir, "test_pm_part"), "must hold the kME of all genes")
+
+    ## membership: one table, with and without header
+    table_file <- file.path(tempdir(), "membership.tsv")
+    write.table(kme[, c("gene_id", "module_color")], table_file, sep = "\t", quote = FALSE, row.names = FALSE)
+    res <- mod(kme_dir, "test_pm_mem", modules = table_file, module_methods = "signed_kme_mwu,fisher")
+    got <- results(res, "net_a", "blue", "fisher")
+    expect_equal(got$p_value[match(ref_fisher$term_id, got$term_id)], ref_fisher$p_value)
+    expect_equal(summary(res)$module_members, summary(ref)$module_members[match(summary(res)$module, summary(ref)$module)])
+    write.table(kme[, c("gene_id", "module_color")], table_file, sep = "\t", quote = FALSE, row.names = FALSE,
+                col.names = FALSE)
+    only <- enrich_modules(annotations = ann, modules = table_file, module_methods = "fisher", namespace = "BP",
+                           cpus = 1, reduce_methods = NULL, plots = NULL, output_dir = file.path(tempdir(), "test_pm_only"))
+    got <- results(only, "membership", "blue", "fisher")
+    expect_equal(got$p_value[match(ref_fisher$term_id, got$term_id)], ref_fisher$p_value)
+    tg <- term_genes(only, "membership", "blue", "fisher")
+    expect_true("module_member" %in% names(tg) && !"kME" %in% names(tg))
+    expect_error(enrich_modules(annotations = ann, modules = table_file, namespace = "BP",
+                                output_dir = file.path(tempdir(), "test_pm_only2")), "needs kME values")
+
+    ## membership: one 0/1 file per module; a gene can be in two modules
+    mem_dir <- file.path(tempdir(), "members")
+    dir.create(mem_dir, showWarnings = FALSE)
+    for (m in mods)
+        write.table(data.frame(gene = kme$gene_id, member = as.integer(kme$module_color == m)),
+                    file.path(mem_dir, paste0(m, ".txt")), sep = "\t", quote = FALSE, row.names = FALSE)
+    res <- enrich_modules(annotations = ann, modules = mem_dir, module_methods = "fisher", namespace = "BP",
+                          cpus = 1, reduce_methods = NULL, plots = NULL, output_dir = file.path(tempdir(), "test_pm_01"))
+    got <- results(res, "members", "blue", "fisher")
+    expect_equal(got$p_value[match(ref_fisher$term_id, got$term_id)], ref_fisher$p_value)
+    both <- kme$module_color == "blue" | seq_len(nrow(kme)) <= 20
+    write.table(data.frame(gene = kme$gene_id, member = as.integer(both)), file.path(mem_dir, "blue.txt"),
+                sep = "\t", quote = FALSE, row.names = FALSE)
+    res <- mod(kme_dir, "test_pm_overlap", modules = mem_dir, module_methods = "fisher")
+    s <- summary(res)
+    expect_equal(s$module_members[s$module == "blue"], sum(both[kme$gene_id %in% gofer:::.annotation_pairs(ann)$gene]))
+    ## module names of the two inputs must agree
+    file.rename(file.path(mem_dir, mods, fsep = "/") |> paste0(".txt"), file.path(mem_dir, paste0("set", 1:3, ".txt")))
+    expect_error(mod(kme_dir, "test_pm_names", modules = mem_dir, module_methods = "fisher"), "module names must agree")
 })

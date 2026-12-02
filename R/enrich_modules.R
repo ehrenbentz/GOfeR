@@ -1,30 +1,3 @@
-## kME matrices: a file, a directory of files, a data frame, or a named list
-## of these. Each holds gene IDs in the first column, the module assignment
-## in module_column and one kME column per module (kme_prefix + module).
-.collect_kme_tables <- function(kme) {
-    if (is.character(kme) && length(kme) == 1 && dir.exists(kme)) {
-        files <- sort(list.files(kme, full.names = TRUE))
-        files <- files[!startsWith(basename(files), ".") & !dir.exists(files)]
-        kme <- stats::setNames(as.list(files), tools::file_path_sans_ext(basename(files)))
-    } else if (is.character(kme)) {
-        missing <- kme[!file.exists(kme)]
-        if (length(missing)) stop("kME file(s) not found: ", paste(missing, collapse = ", "), call. = FALSE)
-        kme <- stats::setNames(as.list(unname(kme)), .file_labels(kme))
-    } else if (is.data.frame(kme)) {
-        kme <- list(modules = kme)
-    }
-    if (is.null(names(kme))) names(kme) <- rep("", length(kme))
-    unnamed <- !nzchar(names(kme))
-    names(kme)[unnamed] <- paste0("network_", which(unnamed))
-    lapply(kme, function(x) {
-        if (is.character(x)) x <- utils::read.delim(x, check.names = FALSE, stringsAsFactors = FALSE)
-        x <- as.data.frame(x, check.names = FALSE)
-        names(x)[1] <- "gene"
-        x$gene <- as.character(x$gene)
-        x
-    })
-}
-
 #' GO enrichment of WGCNA co-expression modules
 #'
 #' Tests GO categories for every module of one or more WGCNA networks. Each
@@ -36,10 +9,49 @@
 #' recurrence table per network counts the modules in which each term is
 #' significant.
 #'
-#' @param kme A kME matrix file (gene IDs in the first column, a module
-#'   column, one \code{kME<module>} column per module), a directory of such
-#'   files (one network each), a data frame, or a named list of these.
+#' @section kME values:
+#' \code{kme} holds the kME of every gene of the network to every module, in
+#' one of these forms:
+#' \itemize{
+#'   \item A kME matrix (file or data frame): gene IDs in the first column or
+#'     in the row names (the output of \code{WGCNA::signedKME()} can be passed
+#'     as it is) and one kME column per module, named \code{kME<module>},
+#'     \code{kME_<module>}, \code{kME.<module>}, \code{kME-<module>} or by
+#'     the module alone.
+#'   \item A directory with one file per module, each with gene IDs in the
+#'     first column and kME in the second. The module is named by the column
+#'     header (\code{kMEblue}, or headers that differ between the files),
+#'     otherwise by the file name (\code{kME_blue.tsv}, \code{blue.tsv}).
+#'     Every file must hold all genes of the network, not only the members
+#'     of its module, because the kME tests rank all genes.
+#'   \item A directory of kME matrices, or a named vector or list of the
+#'     forms above: one network each.
+#' }
+#'
+#' @section Module membership:
+#' The module of each gene is needed for \code{fisher} only. With it, the kME
+#' tests also report the number of module members, and gene tables mark the
+#' members. It is taken from \code{modules}, else from the column
+#' \code{module_color} of a kME matrix (option \code{module_column}).
+#' \code{modules} takes one of these forms, each holding all genes of the
+#' network:
+#' \itemize{
+#'   \item A file or data frame with gene IDs in the first column and the
+#'     module of each gene in the second.
+#'   \item A directory with one file per module, each with gene IDs in the
+#'     first column and 1 (member) or 0 in the second. A gene can be a member
+#'     of several modules.
+#'   \item A named list of these for several networks, with the names of the
+#'     networks of \code{kme}.
+#' }
+#' With \code{module_methods = "fisher"}, \code{kme} can be NULL; the genes
+#' of \code{modules} are then the genes of the network.
+#'
+#' @param kme kME values (see the section kME values), or NULL for
+#'   \code{fisher} on module membership alone.
 #' @param annotations Gene-to-GO annotations (see \code{\link{enrich_scores}}).
+#' @param modules Optional module membership (see the section Module
+#'   membership).
 #' @param ... Options as \code{key = value}; see \code{\link{write_config}}.
 #' @param config Optional configuration file.
 #' @return A \code{goferResult} object. Result tables have the columns
@@ -54,39 +66,43 @@
 #' res
 #' head(results(res, "example_kME_matrix", "turquoise", "signed_kme_mwu"))
 #' @export
-enrich_modules <- function(kme, annotations = NULL, ..., config = NULL) {
+enrich_modules <- function(kme = NULL, annotations = NULL, modules = NULL, ..., config = NULL) {
     .run_namespaces(list(...), config, "modules",
-                    function(run) .modules_one_namespace(kme, annotations, run),
+                    function(run) .modules_one_namespace(kme, annotations, run, modules),
                     has_go = !is.null(annotations))
 }
 
 ## Modules tested in the GO namespace of one run.
-.modules_one_namespace <- function(kme, annotations, run) {
+.modules_one_namespace <- function(kme, annotations, run, membership = NULL) {
     s <- run$s
     ann <- if (is.null(run$ann)) .cached_annotations(annotations, run) else run$ann
     if (.no_annotations(ann, run)) return(NULL)
-    tables <- .collect_kme_tables(kme)
+    tables <- .module_inputs(kme, membership, s)
     meths <- s$module_methods
     results <- list(); pr_families <- list(); designs <- list(); module_info <- list(); mf_cor <- list(); gene_data <- list()
 
     for (net in names(tables)) {
-        tab <- tables[[net]]
-        .check_kme_table(tab, s, net)
-        if (!s$module_column %in% names(tab))
-            stop("Module column '", s$module_column, "' not found in '", net, "'", call. = FALSE)
-        kme_cols <- names(tab)[startsWith(names(tab), s$kme_prefix)]
-        modules  <- setdiff(substring(kme_cols, nchar(s$kme_prefix) + 1), s$exclude_modules)
-        if (!length(modules)) stop("No kME columns with prefix '", s$kme_prefix, "' in '", net, "'", call. = FALSE)
+        std <- .standard_kme_table(tables[[net]]$tab, s, net, tables[[net]]$member)
+        tab <- std$tab
+        modules <- setdiff(std$modules, s$exclude_modules)
+        if (!length(modules))
+            stop("Every module of '", net, "' is listed in exclude_modules", call. = FALSE)
         d <- .build_design(tab$gene, seq_len(nrow(tab)), ann, run$hier, s, net)
         rows <- d$values
         designs[[net]] <- d
-        gene_data[[net]] <- data.frame(gene = d$genes, module = as.character(tab[[s$module_column]][rows]),
-                                       tab[rows, paste0(s$kme_prefix, modules), drop = FALSE], check.names = FALSE)
+        gd <- data.frame(gene = d$genes, tab[rows, if (std$has_kme) paste0(s$kme_prefix, modules), drop = FALSE],
+                         check.names = FALSE)
+        if (!is.null(std$member)) {
+            members <- as.data.frame(std$member[rows, modules, drop = FALSE])
+            names(members) <- paste0("member|", modules)
+            gd <- cbind(gd, members)
+        }
+        gene_data[[net]] <- gd
         base <- .base_columns(d, run$obo)
         for (m in modules) {
-            k <- tab[[paste0(s$kme_prefix, m)]][rows]
+            k <- if (std$has_kme) tab[[paste0(s$kme_prefix, m)]][rows]
             if (anyNA(k)) stop("Missing kME values for module '", m, "' in '", net, "'", call. = FALSE)
-            member <- tab[[s$module_column]][rows] == m
+            member <- if (is.null(std$member)) rep(NA, length(rows)) else unname(std$member[rows, m])
             key0 <- paste0(net, "|", m)
             module_info[[key0]] <- list(network = net, module = m, members = sum(member))
             mbase <- base

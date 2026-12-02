@@ -39,6 +39,9 @@ of the term, the significant genes first.
 Module runs: every universe gene of the term with its kME to the module,
 the rank of that kME among all genes and whether the gene is a member of
 the module. The files written during a run hold the module members only.
+When module membership is not given, the column is left out and the
+files hold all genes of each term. For fisher on membership alone, the
+table has no kME and lists the members first.
 
 With the option \code{gene_info} (a file or data frame with gene IDs in
 the first column), its further columns, for example gene symbol and

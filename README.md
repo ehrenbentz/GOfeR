@@ -35,6 +35,11 @@ res <- enrich_scores("DESeq2_results/", "GO_annotations.tsv",
 res_modules <- enrich_modules("kME_matrix.tsv", "GO_annotations.tsv",
                               output_dir = "gofer_modules")
 
+# Fisher's exact test from module membership alone (gene ID, module)
+res_fisher <- enrich_modules(annotations = "GO_annotations.tsv",
+                             modules = "module_membership.tsv",
+                             module_methods = "fisher")
+
 # A gene list against a background
 res_list <- enrich_genes(my_genes, "GO_annotations.tsv",
                          background = all_expressed_genes)
@@ -54,7 +59,8 @@ Tables, figures, `settings.txt` and `run_log.txt` are written to `output_dir`, w
 |---|---|
 | GO annotations | One gene per line: gene ID, a tab, GO IDs separated by semicolons |
 | DE results | DESeq2, edgeR or limma tables are recognized automatically; other tables need column options |
-| kME matrix | Gene ID, module assignment (`module_color`), and one `kME<module>` column per module |
+| kME values | A matrix with gene ID and one kME column per module (`kMEblue`, `kME_blue`, `kME.blue`, `kME-blue` or `blue`; the output of `WGCNA::signedKME()` works as it is), or a directory with one file per module (gene ID, kME). Every file holds all genes |
+| Module membership (`modules`, needed for `fisher` only) | A column `module_color` in the kME matrix, a file with gene ID and module, or a directory with one file per module (gene ID, 1 or 0) |
 | Gene information (optional, `gene_info`) | Gene ID in the first column, then any columns such as symbol and description |
 | Gene sets (optional, `gene_sets`) | GMT file, or two columns: set and gene |
 

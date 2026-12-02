@@ -112,36 +112,3 @@
               "' are in the annotations of this namespace.", examples, .id_hint(gene_ids, ann_ids))
     invisible(NULL)
 }
-
-## A kME matrix: module column, kME columns and their values.
-.check_kme_table <- function(tab, s, net) {
-    if (nrow(tab) == 0) stop("kME matrix '", net, "' has no rows", call. = FALSE)
-    if (!s$module_column %in% names(tab))
-        stop("kME matrix '", net, "' has no column '", s$module_column, "' with the module of each gene. ",
-             "Name that column with the option module_column. Columns: ",
-             paste(utils::head(names(tab), 8), collapse = ", "), if (ncol(tab) > 8) ", ...", call. = FALSE)
-    kme_cols <- names(tab)[startsWith(names(tab), s$kme_prefix)]
-    if (!length(kme_cols))
-        stop("kME matrix '", net, "' has no columns starting with '", s$kme_prefix, "'. Expected one column per ",
-             "module named ", s$kme_prefix, "<module>; set the option kme_prefix if the columns have another prefix. ",
-             "Columns: ", paste(utils::head(names(tab), 8), collapse = ", "), if (ncol(tab) > 8) ", ...", call. = FALSE)
-    bad <- is.na(tab$gene) | !nzchar(trimws(tab$gene))
-    if (any(bad)) stop("kME matrix '", net, "': ", sum(bad), " rows have no gene ID", call. = FALSE)
-    if (anyDuplicated(tab$gene))
-        .warn("kME matrix '", net, "': ", sum(duplicated(tab$gene)),
-              " gene IDs occur more than once; each row is analyzed as a separate gene")
-    for (col in kme_cols) {
-        v <- suppressWarnings(as.numeric(tab[[col]]))
-        if (any(is.na(v) & !is.na(tab[[col]])))
-            stop("kME matrix '", net, "': column '", col, "' is not numeric", call. = FALSE)
-        if (any(abs(v) > 1 + 1e-8, na.rm = TRUE))
-            stop("kME matrix '", net, "': column '", col, "' has values outside -1 to 1, so it does not hold kME ",
-                 "(correlations with a module eigengene)", call. = FALSE)
-    }
-    modules <- setdiff(unique(as.character(tab[[s$module_column]])), s$exclude_modules)
-    without <- setdiff(modules, substring(kme_cols, nchar(s$kme_prefix) + 1))
-    if (length(without))
-        .warn("kME matrix '", net, "': no kME column for module(s) ", .show_some(without),
-              "; these modules are not tested")
-    invisible(NULL)
-}

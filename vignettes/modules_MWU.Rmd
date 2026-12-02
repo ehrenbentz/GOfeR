@@ -73,10 +73,13 @@ no biological meaning.
 
 One table per network with:
 
-- gene IDs in the first column;
-- a column with the module of each gene (default name `module_color`);
+- gene IDs in the first column (or in the row names);
 - one column per module with the kME of every gene to that module, named
-  `kME` followed by the module name.
+  `kMEblue`, `kME_blue`, `kME.blue`, `kME-blue` or just `blue`;
+- optionally, a column with the module of each gene (default name
+  `module_color`). Fisher's exact test needs it. The kME tests run without
+  it; they then report no number of module members, and the gene tables do
+  not mark the members.
 
 The example matrix holds 2,000 genes and three modules.
 Genes outside these modules are in `grey`:
@@ -89,7 +92,9 @@ head(kme)
 table(kme$module_color)
 ```
 
-Such a matrix can be written from a WGCNA analysis as follows, where
+The output of `WGCNA::signedKME()` can be passed to `enrich_modules()` as it
+is. A matrix with the module column is written from a WGCNA analysis as
+follows, where
 `expression` holds samples in rows and genes in columns, and `module_colors`
 holds the module of each gene:
 
@@ -108,11 +113,22 @@ to the module as well, use `module_methods = "unsigned_kme_mwu"`, which ranks by
 
 `enrich_modules()` accepts any of the following as its first argument:
 
-- one file;
-- a directory, in which every file is one network named after the file;
-- a data frame;
-- a named vector or list of files or data frames, one per network, for
-  example `c(cortex = "kME_cortex.tsv", liver = "kME_liver.tsv")`.
+- one kME matrix file or data frame;
+- a directory with one file per module, each with gene IDs in the first
+  column and kME in the second. The module is named by the column header
+  (`kMEblue`) or by the file name (`kME_blue.tsv`). Every file must hold all
+  genes of the network, not only the members of its module;
+- a directory of kME matrices, in which every file is one network named
+  after the file;
+- a named vector or list of these, one per network, for example
+  `c(cortex = "kME_cortex.tsv", liver = "kME_liver.tsv")`.
+
+Module membership can also be given apart from the kME values, with the
+argument `modules`: a file with gene IDs in the first column and the module
+of each gene in the second, or a directory with one file per module holding
+gene IDs and 1 (member) or 0. Both forms hold all genes of the network. For
+Fisher's exact test no kME is needed:
+`enrich_modules(annotations = annotation_file, modules = "membership.tsv", module_methods = "fisher")`.
 
 Every network is analysed with its own gene universe. The module `grey` is
 not tested (option `exclude_modules`).

@@ -260,10 +260,15 @@ dots_colors                   = viridis
 # Resolution of the PNG figures
 plot_dpi                      = 600
 
-# kME matrix column holding the module assignment of each gene
+# Column holding the module of each gene, in a kME matrix or in a membership
+# table with more than two columns. Membership is needed for fisher; without
+# it the kME tests report no module members
 module_column                 = module_color
 
-# Prefix of the kME columns; the module name follows the prefix
+# Prefix of the kME columns; the module name follows the prefix, directly or
+# after _ . or - (kMEblue, kME_blue, kME.blue, kME-blue). When no column has
+# the prefix, every column other than the gene and module columns is read as
+# one module named by its header
 kme_prefix                    = kME
 
 # Modules not tested, comma-separated (exact names). NULL: test all
