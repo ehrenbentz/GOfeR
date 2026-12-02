@@ -84,19 +84,21 @@
 
 ## One file per result table with significant terms. Module runs: the module
 ## members among the genes of each term.
-.write_gene_tables <- function(x) {
+.write_gene_tables <- function(x, bp = NULL) {
     s <- x@settings
-    n <- 0
-    for (key in names(x@results)) {
-        df <- x@results[[key]]
-        if (!any(!is.na(df$fdr) & df$fdr <= s$report_fdr)) next
-        tab <- .run_term_genes(x, key, members_only = TRUE)
-        if (!nrow(tab)) next
-        .write_tsv(tab, file.path(s$output_dir, "GENE_TABLES", paste0(.family_stem(key, s), "_term_genes.tsv")))
-        n <- n + 1
-    }
+    keys <- names(x@results)[vapply(x@results, function(df) any(!is.na(df$fdr) & df$fdr <= s$report_fdr), logical(1))]
+    n <- sum(unlist(.par_map(keys, .write_gene_table, x = x, bp = bp)))
     .log("Gene tables of significant terms: ", n, " files in '", file.path(s$output_dir, "GENE_TABLES"), "'")
     invisible(NULL)
+}
+
+## Gene table of one result table; TRUE when a file was written.
+.write_gene_table <- function(key, x) {
+    tab <- .run_term_genes(x, key, members_only = TRUE)
+    if (!nrow(tab)) return(FALSE)
+    .write_tsv(tab, file.path(x@settings$output_dir, "GENE_TABLES",
+                              paste0(.family_stem(key, x@settings), "_term_genes.tsv")))
+    TRUE
 }
 
 #' Genes of significant terms

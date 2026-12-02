@@ -246,3 +246,32 @@ test_that("kME and membership are read from one file per module", {
     file.rename(file.path(mem_dir, mods, fsep = "/") |> paste0(".txt"), file.path(mem_dir, paste0("set", 1:3, ".txt")))
     expect_error(mod(kme_dir, "test_pm_names", modules = mem_dir, module_methods = "fisher"), "module names must agree")
 })
+
+test_that("options of the other kind of run are refused", {
+    expect_error(enrich_modules(file.path(ext, "example_kME_matrix.tsv"), ann, methods = "pr",
+                                output_dir = file.path(tempdir(), "test_mode1")),
+                 "module_methods = \"signed_kme_pr\"")
+    expect_error(enrich_scores(file.path(ext, "example_DESeq2_results.tsv"), ann, module_methods = "fisher",
+                               output_dir = file.path(tempdir(), "test_mode2")),
+                 "apply to enrich_modules")
+})
+
+test_that("runs on several workers give the results of a serial run", {
+    de <- gofer:::.read_score_file(file.path(ext, "example_DESeq2_results.tsv"))
+    rev <- de
+    rev$stat <- rev(rev$stat)
+    sc <- function(dir, ...) enrich_scores(list(a = de, b = rev), ann, namespace = "BP", methods = "mwu,fisher",
+                                           plots = "dots,ranks", output_dir = file.path(tempdir(), dir), ...)
+    one <- sc("test_par_1", cpus = 1)
+    two <- sc("test_par_2", cpus = 2)
+    expect_equal(two@runs$BP@results, one@runs$BP@results)
+    expect_equal(two@runs$BP@info$themes, one@runs$BP@info$themes)
+    files <- function(dir) sort(list.files(file.path(tempdir(), dir), recursive = TRUE))
+    expect_equal(files("test_par_2"), files("test_par_1"))
+    md <- function(dir) summary(m1 <- enrich_modules(file.path(ext, "example_kME_matrix.tsv"), ann, namespace = "BP",
+                                                     module_methods = "fisher,signed_kme_mwu", plots = NULL,
+                                                     output_dir = file.path(tempdir(), dir),
+                                                     cpus = if (dir == "test_par_m1") 1 else 2))
+    expect_equal(md("test_par_m2"), md("test_par_m1"))
+    expect_true(any(grepl("Workers: 2", readLines(file.path(tempdir(), "test_par_2", "run_log.txt")))))
+})

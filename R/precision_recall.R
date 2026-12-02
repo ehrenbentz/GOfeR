@@ -151,9 +151,7 @@
 ## Precision-recall p-values for a list of families (each with ap, sizes,
 ## n_universe). One null per distinct universe size.
 .pr_families <- function(families, s, bp) {
-    if (methods::is(bp, "SnowParam") && BiocParallel::bpisup(bp)) {
-        .log("Workers: ", BiocParallel::bpnworkers(bp), " (SnowParam), already running")
-    } else if (!methods::is(bp, "SerialParam") && !BiocParallel::bpisup(bp)) {
+    if (!methods::is(bp, "SerialParam") && !BiocParallel::bpisup(bp)) {
         t0 <- proc.time()[["elapsed"]]
         BiocParallel::bpstart(bp)
         .log("Workers: ", BiocParallel::bpnworkers(bp), " (", class(bp)[1], "), started in ",

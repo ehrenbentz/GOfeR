@@ -447,12 +447,11 @@
 
 ## All figures requested by the option plots, written to FIGURES/ in the
 ## output directory.
-.plot_object <- function(x) {
+.plot_object <- function(x, bp = NULL) {
     s <- x@settings
     dir <- file.path(s$output_dir, "FIGURES")
     keys <- names(x@results)
     parts <- do.call(rbind, strsplit(keys, "|", fixed = TRUE))
-    n_files <- 0
     if (x@info$mode == "scores") {
         groups_dots <- split(keys, parts[, 1])
         groups_detail <- split(keys, paste(parts[, 1], parts[, 2], sep = "|"))
@@ -461,59 +460,63 @@
         groups_detail <- as.list(stats::setNames(keys, keys))
     }
     stem <- function(name) .family_stem(name, s)
+    title <- function(k, what) .auto_title(s$namespace, k, what, s$report_fdr)
+    jobs <- list()
+    add <- function(type, k, file, what, method = NULL)
+        jobs[[length(jobs) + 1]] <<- list(type = type, keys = k, file = file, title = title(k, what), method = method)
     for (name in names(groups_dots)) {
-        if ("dots" %in% s$plots) {
-            f <- file.path(dir, "DOTS", paste0(stem(name), "_dots.png"))
-            p <- .dots_plot(x, groups_dots[[name]], s$dots_top_terms, s$dots_max_terms, s$report_fdr,
-                            f, s$plot_dpi, title = .auto_title(s$namespace, groups_dots[[name]], "Top terms", s$report_fdr))
-            n_files <- n_files + !is.null(p)
-        }
+        if ("dots" %in% s$plots)
+            add("dots", groups_dots[[name]], file.path(dir, "DOTS", paste0(stem(name), "_dots.png")), "Top terms")
     }
     for (name in names(groups_detail)) {
-        if ("dendrogram" %in% s$plots) {
-            f <- file.path(dir, "DENDROGRAM", paste0(stem(name), "_dendrogram.png"))
-            p <- .dendrogram_plot(x, groups_detail[[name]], s$dendrogram_top_terms, s$report_fdr, f, s$plot_dpi,
-                                  .auto_title(s$namespace, groups_detail[[name]], "Significant terms by shared genes", s$report_fdr))
-            n_files <- n_files + !is.null(p)
-        }
-        if ("graph" %in% s$plots) {
-            f <- file.path(dir, "GRAPH", paste0(stem(name), "_graph.png"))
-            p <- .graph_plot(x, groups_detail[[name]], s$graph_top_terms, s$report_fdr, f, s$plot_dpi,
-                             .auto_title(s$namespace, groups_detail[[name]], "GO graph of the top terms", s$report_fdr),
-                             s$graph_edge_labels, s$graph_term_ids)
-            n_files <- n_files + !is.null(p)
-        }
+        if ("dendrogram" %in% s$plots)
+            add("dendrogram", groups_detail[[name]], file.path(dir, "DENDROGRAM", paste0(stem(name), "_dendrogram.png")),
+                "Significant terms by shared genes")
+        if ("graph" %in% s$plots)
+            add("graph", groups_detail[[name]], file.path(dir, "GRAPH", paste0(stem(name), "_graph.png")),
+                "GO graph of the top terms")
     }
     if ("ranks" %in% s$plots) {
-        for (key in keys[!grepl("fisher", parts[, if (x@info$mode == "scores") 2 else 3])]) {
-            f <- file.path(dir, "RANKS", paste0(stem(key), "_ranks.png"))
-            p <- .ranks_plot(x, key, s$ranks_top_terms, s$report_fdr, f, s$plot_dpi,
-                             title = .auto_title(s$namespace, key, "Gene ranks of the top terms", s$report_fdr))
-            n_files <- n_files + !is.null(p)
-        }
+        for (key in keys[!grepl("fisher", parts[, if (x@info$mode == "scores") 2 else 3])])
+            add("ranks", key, file.path(dir, "RANKS", paste0(stem(key), "_ranks.png")), "Gene ranks of the top terms")
     }
     theme_methods <- if (is.null(x@info$themes)) character(0) else unique(sub("^.*\\|", "", names(x@info$themes)))
     for (m in theme_methods) {
         for (name in names(groups_dots)) {
-            if ("theme_dots" %in% s$plots) {
-                f <- file.path(dir, "THEME_DOTS", paste0(stem(name), "_", m, "_theme_dots.png"))
-                p <- .theme_dots_plot(x, groups_dots[[name]], m, s$dots_top_terms, s$dots_max_terms, f, s$plot_dpi,
-                                      title = .auto_title(s$namespace, groups_dots[[name]], paste0("Themes (", m, ")"), s$report_fdr))
-                n_files <- n_files + !is.null(p)
-            }
+            if ("theme_dots" %in% s$plots)
+                add("theme_dots", groups_dots[[name]],
+                    file.path(dir, "THEME_DOTS", paste0(stem(name), "_", m, "_theme_dots.png")),
+                    paste0("Themes (", m, ")"), m)
         }
         for (name in names(groups_detail)) {
-            if ("theme_graph" %in% s$plots) {
-                f <- file.path(dir, "THEME_GRAPH", paste0(stem(name), "_", m, "_theme_graph.png"))
-                p <- .theme_graph_plot(x, groups_detail[[name]], m, s$graph_top_terms, f, s$plot_dpi,
-                                       title = .auto_title(s$namespace, groups_detail[[name]], paste0("GO graph of the top themes (", m, ")"), s$report_fdr),
-                                       edge_labels = s$graph_edge_labels, term_ids = s$graph_term_ids)
-                n_files <- n_files + !is.null(p)
-            }
+            if ("theme_graph" %in% s$plots)
+                add("theme_graph", groups_detail[[name]],
+                    file.path(dir, "THEME_GRAPH", paste0(stem(name), "_", m, "_theme_graph.png")),
+                    paste0("GO graph of the top themes (", m, ")"), m)
         }
     }
+    n_files <- sum(unlist(.par_map(jobs, .draw_job, x = x, bp = bp)))
     .log("Figures (", paste(s$plots, collapse = ", "), "): ", n_files, " files in '", dir, "'")
     invisible(NULL)
+}
+
+## One figure of a run; TRUE when a file was written.
+.draw_job <- function(job, x) {
+    s <- x@settings
+    p <- switch(job$type,
+        dots = .dots_plot(x, job$keys, s$dots_top_terms, s$dots_max_terms, s$report_fdr, job$file, s$plot_dpi,
+                          title = job$title),
+        dendrogram = .dendrogram_plot(x, job$keys, s$dendrogram_top_terms, s$report_fdr, job$file, s$plot_dpi,
+                                      job$title),
+        graph = .graph_plot(x, job$keys, s$graph_top_terms, s$report_fdr, job$file, s$plot_dpi, job$title,
+                            s$graph_edge_labels, s$graph_term_ids),
+        ranks = .ranks_plot(x, job$keys, s$ranks_top_terms, s$report_fdr, job$file, s$plot_dpi, title = job$title),
+        theme_dots = .theme_dots_plot(x, job$keys, job$method, s$dots_top_terms, s$dots_max_terms, job$file,
+                                      s$plot_dpi, title = job$title),
+        theme_graph = .theme_graph_plot(x, job$keys, job$method, s$graph_top_terms, job$file, s$plot_dpi,
+                                        title = job$title, edge_labels = s$graph_edge_labels,
+                                        term_ids = s$graph_term_ids))
+    !is.null(p)
 }
 
 #' Figures of enrichment results

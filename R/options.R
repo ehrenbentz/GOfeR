@@ -48,7 +48,7 @@
         .opt("max_genes_fraction", "numeric", 0.1, "basic", "both",
              "Largest GO category tested, as a fraction of the annotated scored genes. NULL: no limit"),
         .opt("cpus", "integer", NULL, "basic", "both",
-             "Worker processes for parallel steps. NULL: all physical cores"),
+             "Worker processes. With more than 1, the tests of the score tables or modules, the precision-recall null, gene tables, term reduction and figures run in parallel. NULL: all physical cores"),
         .opt("report_fdr", "numeric", 0.05, "basic", "both",
              "FDR used for the summary table and the module recurrence table (results are not filtered)"),
         ## ---------------- Advanced ----------------

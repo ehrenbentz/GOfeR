@@ -50,6 +50,28 @@
 }
 
 ## Stops on names that are not options, with the closest option names.
+## Options given as arguments must apply to the kind of run; an option of
+## the other kind would be ignored.
+.check_option_mode <- function(given, applies) {
+    other <- given[vapply(given, function(key) !.option(key)$applies %in% c("both", applies), logical(1))]
+    if (!length(other)) return(invisible(NULL))
+    if (applies == "modules") {
+        hint <- if ("methods" %in% other)
+            paste0(" The tests of modules are chosen with module_methods: ",
+                   paste(.option("module_methods")$choices, collapse = ", "),
+                   " (for example module_methods = \"signed_kme_pr\").")
+        else ""
+        stop("Option(s) ", paste(other, collapse = ", "), " apply to enrich_scores(), not to enrich_modules().",
+             hint, call. = FALSE)
+    }
+    hint <- if ("module_methods" %in% other)
+        paste0(" The tests of score tables are chosen with methods: ",
+               paste(.option("methods")$choices, collapse = ", "), ".")
+    else ""
+    stop("Option(s) ", paste(other, collapse = ", "), " apply to enrich_modules(), not to enrich_scores().",
+         hint, call. = FALSE)
+}
+
 .check_option_names <- function(given) {
     keys <- .option_keys()
     unknown <- setdiff(given, keys)

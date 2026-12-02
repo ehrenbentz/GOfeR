@@ -194,7 +194,7 @@
     paste(c(parts, s$namespace), collapse = "_")
 }
 
-.reduce_object <- function(x) {
+.reduce_object <- function(x, bp = NULL) {
     s <- x@settings
     ont <- .result_ontology(x)
     n_desc <- Matrix::colSums(ont$hier$ancestors)
@@ -205,29 +205,36 @@
     gene_sets <- .gene_sets_by_table(x)
     themes <- x@info$themes
     if (is.null(themes)) themes <- list()
-    n_fam <- 0
-    for (key in names(x@results)) {
-        df <- x@results[[key]]
-        sig <- df[!is.na(df$fdr) & df$fdr <= s$report_fdr, , drop = FALSE]
-        if (!nrow(sig)) next
-        if (!all(sig$term_id %in% ont$obo$current))
-            stop("Result terms are missing from the GO file '", x@info$go_file, "'", call. = FALSE)
-        n_fam <- n_fam + 1
-        gs <- gene_sets[[strsplit(key, "|", fixed = TRUE)[[1]][1]]]
-        for (m in s$reduce_methods) {
-            out <- if (m == "slim") .slim_themes(sig, ont, gs, s)
-                   else .cluster_themes(sig, m, ont, n_desc, gs, ic, s)
-            themes[[paste(key, m, sep = "|")]] <- out
-            stem <- file.path(s$output_dir, "THEMES", toupper(m), .family_stem(key, s))
-            .write_tsv(out$themes, paste0(stem, "_", m, "_themes.tsv"))
-            .write_tsv(out$members, paste0(stem, "_", m, "_theme_members.tsv"))
-        }
+    keys <- names(x@results)[vapply(x@results, function(df) any(!is.na(df$fdr) & df$fdr <= s$report_fdr), logical(1))]
+    done <- .par_map(keys, .reduce_one, x = x, ont = ont, n_desc = n_desc, gene_sets = gene_sets, ic = ic, bp = bp)
+    for (i in seq_along(keys)) {
+        for (m in names(done[[i]])) themes[[paste(keys[i], m, sep = "|")]] <- done[[i]][[m]]
     }
-    .log("Term reduction (", paste(s$reduce_methods, collapse = ", "), "): ", n_fam,
+    .log("Term reduction (", paste(s$reduce_methods, collapse = ", "), "): ", length(keys),
          " result tables with significant terms",
          if (any(s$reduce_methods %in% c("wang", "ic"))) paste0("; themes defined at GO level ", .theme_min_level(s), " or deeper"))
     x@info$themes <- themes
     x
+}
+
+## Themes of the significant terms of one result table, by method; the theme
+## files are written here.
+.reduce_one <- function(key, x, ont, n_desc, gene_sets, ic) {
+    s <- x@settings
+    df <- x@results[[key]]
+    sig <- df[!is.na(df$fdr) & df$fdr <= s$report_fdr, , drop = FALSE]
+    if (!all(sig$term_id %in% ont$obo$current))
+        stop("Result terms are missing from the GO file '", x@info$go_file, "'", call. = FALSE)
+    gs <- gene_sets[[strsplit(key, "|", fixed = TRUE)[[1]][1]]]
+    out <- list()
+    for (m in s$reduce_methods) {
+        out[[m]] <- if (m == "slim") .slim_themes(sig, ont, gs, s)
+                    else .cluster_themes(sig, m, ont, n_desc, gs, ic, s)
+        stem <- file.path(s$output_dir, "THEMES", toupper(m), .family_stem(key, s))
+        .write_tsv(out[[m]]$themes, paste0(stem, "_", m, "_themes.tsv"))
+        .write_tsv(out[[m]]$members, paste0(stem, "_", m, "_theme_members.tsv"))
+    }
+    out
 }
 
 ## Options given to a function that works on an existing result: checked
@@ -240,11 +247,11 @@
     x
 }
 
-.post_process <- function(x) {
+.post_process <- function(x, bp = NULL) {
     s <- x@settings
-    if (isTRUE(s$write_gene_tables)) .write_gene_tables(x)
-    if (length(s$reduce_methods)) x <- .reduce_object(x)
-    if (length(s$plots) && s$namespace %in% s$plot_namespaces) .plot_object(x)
+    if (isTRUE(s$write_gene_tables)) .write_gene_tables(x, bp)
+    if (length(s$reduce_methods)) x <- .reduce_object(x, bp)
+    if (length(s$plots) && s$namespace %in% s$plot_namespaces) .plot_object(x, bp)
     x
 }
 
@@ -298,11 +305,13 @@
 reduce_terms <- function(x, reduce_methods = c("wang", "ic", "slim"), ...) {
     args <- c(list(reduce_methods = reduce_methods), list(...))
     x <- .update_settings(x, args)
+    bp <- .make_bpparam(x@settings$cpus, x@settings$backend)
+    on.exit(if (methods::is(bp, "MulticoreParam") && BiocParallel::bpisup(bp)) BiocParallel::bpstop(bp), add = TRUE)
     x@runs <- lapply(x@runs, function(r) {
         if (identical(r@settings$namespace, "SETS")) return(r)
         r <- .update_settings(r, args)
         r@settings$output_dir <- r@info$output_dir
-        .reduce_object(r)
+        .reduce_object(r, bp)
     })
     x
 }

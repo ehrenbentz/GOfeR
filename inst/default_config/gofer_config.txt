@@ -89,7 +89,9 @@ min_genes                     = 5
 # NULL: no limit
 max_genes_fraction            = 0.1
 
-# Worker processes for parallel steps. NULL: all physical cores
+# Worker processes. With more than 1, the tests of the score tables or
+# modules, the precision-recall null, gene tables, term reduction and figures
+# run in parallel. NULL: all physical cores
 cpus                          = NULL
 
 # FDR used for the summary table and the module recurrence table (results are

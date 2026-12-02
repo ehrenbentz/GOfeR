@@ -57,6 +57,7 @@
     resolved <- .resolve_settings(call_args, config)
     s <- resolved$settings
     origin <- resolved$origin
+    .check_option_mode(names(call_args), applies)
     if (is.null(s$pr_seed)) {
         s$pr_seed <- sample.int(1e6, 1)
         origin["pr_seed"] <- "drawn from R's random number generator"
@@ -77,6 +78,7 @@
     .log("GOfeR ", as.character(utils::packageVersion("gofer")), "; output directory '",
          normalizePath(out_dir), "'")
     bp <- .make_bpparam(s$cpus, s$backend)
+    .log("Workers: ", BiocParallel::bpnworkers(bp), " (", class(bp)[1], ")")
     on.exit(if (methods::is(bp, "MulticoreParam") && BiocParallel::bpisup(bp)) BiocParallel::bpstop(bp),
             add = TRUE)
     gene_info <- .read_gene_info(if (is.null(objects$gene_info)) s$gene_info else objects$gene_info)
@@ -266,85 +268,15 @@ enrich_scores <- function(scores, annotations = NULL, ..., config = NULL) {
     if (.no_annotations(ann, run)) return(NULL)
     tables <- .collect_score_tables(scores)
     results <- list(); pr_families <- list(); designs <- list(); mf_cor <- list(); gene_data <- list()
-
-    for (tab_name in names(tables)) {
-        prefix <- if (is.null(s$output_prefix)) tab_name else paste0(s$output_prefix, "_", tab_name)
-        st <- .table_settings(tables[[tab_name]], s, tab_name)
-        gs <- .gene_scores(tables[[tab_name]], st, tab_name)
-        if (nrow(gs$duplicated)) {
-            .write_tsv(gs$duplicated, file.path(s$output_dir, "DUPLICATED_GENE_IDS",
-                                                paste0(prefix, "_duplicated_gene_ids.tsv")))
-            .log(tab_name, ": ", nrow(gs$duplicated), " gene IDs occur on more than one row; ",
-                 "each row is analyzed as a separate gene")
-        }
-
-        if (any(s$methods %in% c("mwu", "pr"))) {
-            ok <- !is.na(gs$value)
-            if (st$score_type %in% c("wald", "raw") && all(gs$value[ok] >= 0))
-                stop("All ", st$score_type, " scores in '", tab_name, "' are >= 0, so they carry no direction ",
-                     "(DESeq2 LRT results have an unsigned stat column). Use score_type signed_pvalue, ",
-                     "or test_direction enriched with score_type pvalue.", call. = FALSE)
-            d <- .build_design(gs$gene[ok], gs$value[ok], ann, run$hier, s, tab_name)
-            designs[[paste0(tab_name, "|score")]] <- d
-            gene_data[[paste0(tab_name, "|score")]] <- .gene_table(d, tables[[tab_name]], st)
-            base <- .base_columns(d, run$obo)
-            if ("mwu" %in% s$methods) {
-                if (isTRUE(s$two_sided)) {
-                    res <- .mwu_tests(d$membership, d$values, "two.sided")
-                    df <- base
-                    df$direction <- ifelse(res$delta_rank > 0, "up", ifelse(res$delta_rank < 0, "down", "none"))
-                    df$delta_rank <- res$delta_rank
-                    df$p_value <- res$two.sided
-                    results[[paste0(tab_name, "|mwu|two_sided")]] <- .finish_family(df, d, s)
-                    mf_cor[[paste0(tab_name, "|mwu|two_sided")]] <- .mf_correlation(abs(d$values), d$gene_mf)
-                } else {
-                    alts <- c(up = "greater", down = "less", enriched = "greater")[directions]
-                    res <- .mwu_tests(d$membership, d$values, unique(unname(alts)))
-                    for (dir in directions) {
-                        df <- base
-                        df$delta_rank <- res$delta_rank
-                        df$p_value <- res[[alts[[dir]]]]
-                        results[[paste0(tab_name, "|mwu|", dir)]] <- .finish_family(df, d, s)
-                        mf_cor[[paste0(tab_name, "|mwu|", dir)]] <-
-                            .mf_correlation(if (dir == "down") -d$values else d$values, d$gene_mf)
-                    }
-                }
-            }
-            if ("pr" %in% s$methods) {
-                for (dir in directions) {
-                    v <- if (dir == "down") -d$values else d$values
-                    ap <- .average_precision(d$membership, v)
-                    mf_cor[[paste0(tab_name, "|pr|", dir)]] <- .mf_correlation(v, d$gene_mf)
-                    pr_families[[paste0(tab_name, "|pr|", dir)]] <- list(
-                        ap = ap, sizes = d$sizes, n_universe = d$n_universe, base = base,
-                        design_key = paste0(tab_name, "|score"))
-                }
-            }
-        }
-        if ("fisher" %in% s$methods) {
-            ok <- !is.na(gs$pvalue)
-            d <- .build_design(gs$gene[ok], gs$pvalue[ok], ann, run$hier, s, paste0(tab_name, " (fisher)"))
-            designs[[paste0(tab_name, "|fisher")]] <- d
-            gene_data[[paste0(tab_name, "|fisher")]] <- .gene_table(d, tables[[tab_name]], st, fisher = TRUE)
-            significant <- d$values <= s$threshold
-            .log(tab_name, " (fisher): ", sum(significant), " of ", length(significant), " universe genes ",
-                 if (identical(st$fisher_column, ".set")) "are in the gene list"
-                 else paste0("with ", st$fisher_column, " <= ", s$threshold))
-            mf_cor[[paste0(tab_name, "|fisher|enriched")]] <- .mf_correlation(significant, d$gene_mf)
-            df <- .base_columns(d, run$obo)
-            if (sum(significant) == 0 || sum(significant) == length(significant)) {
-                if (length(d$term_ids)) .log(tab_name, ": fisher not possible (all genes in one class)")
-                df$p_value <- rep(NA_real_, nrow(df))
-            } else {
-                fr <- .fisher_tests(d$membership, significant)
-                df$n_sig_genes <- fr$sig_genes
-                df$enrichment_ratio <- fr$enrichment_ratio
-                df$odds_ratio <- fr$odds_ratio
-                df$p_value <- fr$pval
-                df$n_sig_universe <- rep(sum(significant), nrow(df))
-            }
-            results[[paste0(tab_name, "|fisher|enriched")]] <- .finish_family(df, d, s)
-        }
+    run_w <- run
+    run_w$bp <- NULL
+    done <- .par_map(names(tables), .score_table, tables = tables, ann = ann, run = run_w, bp = run$bp)
+    for (p in done) {
+        results <- c(results, p$results)
+        pr_families <- c(pr_families, p$pr_families)
+        designs <- c(designs, p$designs)
+        mf_cor <- c(mf_cor, p$mf_cor)
+        gene_data <- c(gene_data, p$gene_data)
     }
 
     if (length(pr_families)) {
@@ -406,5 +338,92 @@ enrich_scores <- function(scores, annotations = NULL, ..., config = NULL) {
                              n_annotated_genes = length(ann$genes),
                              annotation_stats = ann$stats, mode = "scores", gene_data = gene_data, gene_info = run$gene_info,
                              output_dir = normalizePath(s$output_dir)))
-    .post_process(res)
+    .post_process(res, run$bp)
+}
+
+## Tests of one score table: result tables, precision-recall families
+## (tested later for all tables together), designs, multifunctionality
+## correlations and gene data.
+.score_table <- function(tab_name, tables, ann, run) {
+    s <- run$s
+    directions <- s$directions
+    results <- list(); pr_families <- list(); designs <- list(); mf_cor <- list(); gene_data <- list()
+    prefix <- if (is.null(s$output_prefix)) tab_name else paste0(s$output_prefix, "_", tab_name)
+    st <- .table_settings(tables[[tab_name]], s, tab_name)
+    gs <- .gene_scores(tables[[tab_name]], st, tab_name)
+    if (nrow(gs$duplicated)) {
+        .write_tsv(gs$duplicated, file.path(s$output_dir, "DUPLICATED_GENE_IDS",
+                                            paste0(prefix, "_duplicated_gene_ids.tsv")))
+        .log(tab_name, ": ", nrow(gs$duplicated), " gene IDs occur on more than one row; ",
+             "each row is analyzed as a separate gene")
+    }
+
+    if (any(s$methods %in% c("mwu", "pr"))) {
+        ok <- !is.na(gs$value)
+        if (st$score_type %in% c("wald", "raw") && all(gs$value[ok] >= 0))
+            stop("All ", st$score_type, " scores in '", tab_name, "' are >= 0, so they carry no direction ",
+                 "(DESeq2 LRT results have an unsigned stat column). Use score_type signed_pvalue, ",
+                 "or test_direction enriched with score_type pvalue.", call. = FALSE)
+        d <- .build_design(gs$gene[ok], gs$value[ok], ann, run$hier, s, tab_name)
+        designs[[paste0(tab_name, "|score")]] <- d
+        gene_data[[paste0(tab_name, "|score")]] <- .gene_table(d, tables[[tab_name]], st)
+        base <- .base_columns(d, run$obo)
+        if ("mwu" %in% s$methods) {
+            if (isTRUE(s$two_sided)) {
+                res <- .mwu_tests(d$membership, d$values, "two.sided")
+                df <- base
+                df$direction <- ifelse(res$delta_rank > 0, "up", ifelse(res$delta_rank < 0, "down", "none"))
+                df$delta_rank <- res$delta_rank
+                df$p_value <- res$two.sided
+                results[[paste0(tab_name, "|mwu|two_sided")]] <- .finish_family(df, d, s)
+                mf_cor[[paste0(tab_name, "|mwu|two_sided")]] <- .mf_correlation(abs(d$values), d$gene_mf)
+            } else {
+                alts <- c(up = "greater", down = "less", enriched = "greater")[directions]
+                res <- .mwu_tests(d$membership, d$values, unique(unname(alts)))
+                for (dir in directions) {
+                    df <- base
+                    df$delta_rank <- res$delta_rank
+                    df$p_value <- res[[alts[[dir]]]]
+                    results[[paste0(tab_name, "|mwu|", dir)]] <- .finish_family(df, d, s)
+                    mf_cor[[paste0(tab_name, "|mwu|", dir)]] <-
+                        .mf_correlation(if (dir == "down") -d$values else d$values, d$gene_mf)
+                }
+            }
+        }
+        if ("pr" %in% s$methods) {
+            for (dir in directions) {
+                v <- if (dir == "down") -d$values else d$values
+                ap <- .average_precision(d$membership, v)
+                mf_cor[[paste0(tab_name, "|pr|", dir)]] <- .mf_correlation(v, d$gene_mf)
+                pr_families[[paste0(tab_name, "|pr|", dir)]] <- list(
+                    ap = ap, sizes = d$sizes, n_universe = d$n_universe, base = base,
+                    design_key = paste0(tab_name, "|score"))
+            }
+        }
+    }
+    if ("fisher" %in% s$methods) {
+        ok <- !is.na(gs$pvalue)
+        d <- .build_design(gs$gene[ok], gs$pvalue[ok], ann, run$hier, s, paste0(tab_name, " (fisher)"))
+        designs[[paste0(tab_name, "|fisher")]] <- d
+        gene_data[[paste0(tab_name, "|fisher")]] <- .gene_table(d, tables[[tab_name]], st, fisher = TRUE)
+        significant <- d$values <= s$threshold
+        .log(tab_name, " (fisher): ", sum(significant), " of ", length(significant), " universe genes ",
+             if (identical(st$fisher_column, ".set")) "are in the gene list"
+             else paste0("with ", st$fisher_column, " <= ", s$threshold))
+        mf_cor[[paste0(tab_name, "|fisher|enriched")]] <- .mf_correlation(significant, d$gene_mf)
+        df <- .base_columns(d, run$obo)
+        if (sum(significant) == 0 || sum(significant) == length(significant)) {
+            if (length(d$term_ids)) .log(tab_name, ": fisher not possible (all genes in one class)")
+            df$p_value <- rep(NA_real_, nrow(df))
+        } else {
+            fr <- .fisher_tests(d$membership, significant)
+            df$n_sig_genes <- fr$sig_genes
+            df$enrichment_ratio <- fr$enrichment_ratio
+            df$odds_ratio <- fr$odds_ratio
+            df$p_value <- fr$pval
+            df$n_sig_universe <- rep(sum(significant), nrow(df))
+        }
+        results[[paste0(tab_name, "|fisher|enriched")]] <- .finish_family(df, d, s)
+    }
+    list(results = results, pr_families = pr_families, designs = designs, mf_cor = mf_cor, gene_data = gene_data)
 }

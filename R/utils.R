@@ -4,6 +4,15 @@
 
 .log <- function(...) {
     line <- paste0(format(Sys.time(), "%H:%M:%S"), "  ", paste0(...))
+    if (isTRUE(.log_env$collect)) {
+        .log_env$lines <- c(.log_env$lines, line)
+        return(invisible(line))
+    }
+    .log_line(line)
+}
+
+## Writes one finished log line to the console and the log file.
+.log_line <- function(line) {
     message(line)
     if (!is.null(.log_env$file)) write(line, file = .log_env$file, append = TRUE)
     invisible(line)
@@ -80,4 +89,71 @@ stop_workers <- function() {
     })
     lines <- if (nrow(df)) do.call(paste, c(unname(cols), sep = "\t")) else character(0)
     writeLines(c(paste(names(df), collapse = "\t"), lines), path)
+}
+
+## Starts separate-session workers (snow) that are not running.
+.start_workers <- function(bp) {
+    if (is.null(bp) || !methods::is(bp, "SnowParam") || methods::is(bp, "MulticoreParam") ||
+        BiocParallel::bpisup(bp)) return(invisible(bp))
+    t0 <- proc.time()[["elapsed"]]
+    BiocParallel::bpstart(bp)
+    .log("Workers: ", BiocParallel::bpnworkers(bp), " (", class(bp)[1], "), started in ",
+         round(proc.time()[["elapsed"]] - t0, 1), " s")
+    invisible(bp)
+}
+
+## Data shared by all elements of a parallel call, read by forked workers
+## from the memory they inherit.
+.par_env <- new.env(parent = emptyenv())
+
+## Applies FUN to every element of X, on the workers of bp when X has more
+## than one element and bp is not serial. FUN is a package function, called
+## as FUN(element, ...). Forked workers (multicore) are started for each
+## call and inherit the arguments in ...; separate-session workers (snow)
+## receive them with each task. The log lines and warnings of each element
+## are passed on in the order of X, and the first error stops with its own
+## message, as in a serial run.
+.par_map <- function(X, FUN, ..., bp) {
+    if (length(X) <= 1 || is.null(bp) || methods::is(bp, "SerialParam")) return(lapply(X, FUN, ...))
+    if (methods::is(bp, "MulticoreParam")) {
+        if (BiocParallel::bpisup(bp)) BiocParallel::bpstop(bp)
+        .par_env$shared <- list(...)
+        on.exit({
+            .par_env$shared <- NULL
+            if (BiocParallel::bpisup(bp)) BiocParallel::bpstop(bp)
+        }, add = TRUE)
+        BiocParallel::bpstart(bp)
+        out <- BiocParallel::bplapply(X, .par_worker, .f = FUN, BPPARAM = bp)
+    } else {
+        .start_workers(bp)
+        out <- BiocParallel::bplapply(X, .par_worker, .f = FUN, .args = list(...), BPPARAM = bp)
+    }
+    lapply(out, function(o) {
+        for (line in o$log) .log_line(line)
+        for (w in o$warnings) warning(w, call. = FALSE)
+        if (!is.null(o$error)) stop(o$error, call. = FALSE)
+        o$value
+    })
+}
+
+.par_worker <- function(.x, .f, .args = NULL) {
+    if (is.null(.args)) .args <- .par_env$shared
+    .log_env$collect <- TRUE
+    .log_env$lines <- character(0)
+    .log_env$file <- NULL
+    on.exit(.log_env$collect <- FALSE, add = TRUE)
+    warnings <- character(0)
+    error <- NULL
+    value <- tryCatch(
+        withCallingHandlers(do.call(.f, c(list(.x), .args)),
+                            warning = function(w) {
+                                warnings <<- c(warnings, conditionMessage(w))
+                                invokeRestart("muffleWarning")
+                            },
+                            message = function(m) invokeRestart("muffleMessage")),
+        error = function(e) {
+            error <<- conditionMessage(e)
+            NULL
+        })
+    list(value = value, log = .log_env$lines, warnings = warnings, error = error)
 }

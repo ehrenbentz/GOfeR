@@ -80,6 +80,7 @@ enrich_modules <- function(kme = NULL, annotations = NULL, modules = NULL, ..., 
     tables <- .module_inputs(kme, membership, s)
     meths <- s$module_methods
     results <- list(); pr_families <- list(); designs <- list(); module_info <- list(); mf_cor <- list(); gene_data <- list()
+    jobs <- list()
 
     for (net in names(tables)) {
         std <- .standard_kme_table(tables[[net]]$tab, s, net, tables[[net]]$member)
@@ -103,38 +104,15 @@ enrich_modules <- function(kme = NULL, annotations = NULL, modules = NULL, ..., 
             k <- if (std$has_kme) tab[[paste0(s$kme_prefix, m)]][rows]
             if (anyNA(k)) stop("Missing kME values for module '", m, "' in '", net, "'", call. = FALSE)
             member <- if (is.null(std$member)) rep(NA, length(rows)) else unname(std$member[rows, m])
-            key0 <- paste0(net, "|", m)
-            module_info[[key0]] <- list(network = net, module = m, members = sum(member))
-            mbase <- base
-            mbase$module <- rep(m, nrow(base))
-            mbase$module_members <- rep(sum(member), nrow(base))
-            if ("fisher" %in% meths) {
-                fr <- .fisher_tests(d$membership, member)
-                df <- mbase
-                df$n_module_genes <- fr$sig_genes
-                df$enrichment_ratio <- fr$enrichment_ratio
-                df$odds_ratio <- fr$odds_ratio
-                df$p_value <- fr$pval
-                results[[paste0(key0, "|fisher")]] <- .finish_family(df, d, s)
-                mf_cor[[paste0(key0, "|fisher")]] <- .mf_correlation(member, d$gene_mf)
-            }
-            for (mm in intersect(c("signed_kme_mwu", "unsigned_kme_mwu"), meths)) {
-                v <- if (mm == "signed_kme_mwu") k else abs(k)
-                res <- .mwu_tests(d$membership, v, "greater")
-                df <- mbase
-                df$delta_rank <- res$delta_rank
-                df$p_value <- res$greater
-                results[[paste0(key0, "|", mm)]] <- .finish_family(df, d, s)
-                mf_cor[[paste0(key0, "|", mm)]] <- .mf_correlation(v, d$gene_mf)
-            }
-            for (pm in intersect(c("signed_kme_pr", "unsigned_kme_pr"), meths)) {
-                v <- if (pm == "signed_kme_pr") k else abs(k)
-                mf_cor[[paste0(key0, "|", pm)]] <- .mf_correlation(v, d$gene_mf)
-                pr_families[[paste0(key0, "|", pm)]] <- list(
-                    ap = .average_precision(d$membership, v), sizes = d$sizes,
-                    n_universe = d$n_universe, base = mbase, network = net)
-            }
+            jobs[[paste0(net, "|", m)]] <- list(net = net, module = m, k = k, member = member, base = base)
         }
+    }
+    done <- .par_map(jobs, .module_tests, designs = designs, s = s, bp = run$bp)
+    for (key0 in names(done)) {
+        module_info[[key0]] <- done[[key0]]$info
+        results <- c(results, done[[key0]]$results)
+        mf_cor <- c(mf_cor, done[[key0]]$mf_cor)
+        pr_families <- c(pr_families, done[[key0]]$pr_families)
     }
 
     if (length(pr_families)) {
@@ -225,5 +203,50 @@ enrich_modules <- function(kme = NULL, annotations = NULL, modules = NULL, ..., 
                              n_annotated_genes = length(ann$genes),
                              annotation_stats = ann$stats, mode = "modules", gene_data = gene_data, gene_info = run$gene_info,
                              recurrence = recurrence, output_dir = normalizePath(s$output_dir)))
-    .post_process(res)
+    .post_process(res, run$bp)
+}
+
+## Tests of one module: result tables of fisher and the kME MWU tests, and
+## precision-recall families (tested later for all modules together).
+.module_tests <- function(job, designs, s) {
+    meths <- s$module_methods
+    net <- job$net
+    m <- job$module
+    k <- job$k
+    member <- job$member
+    d <- designs[[net]]
+    base <- job$base
+    key0 <- paste0(net, "|", m)
+    results <- list(); mf_cor <- list(); pr_families <- list()
+    mbase <- base
+    mbase$module <- rep(m, nrow(base))
+    mbase$module_members <- rep(sum(member), nrow(base))
+    if ("fisher" %in% meths) {
+        fr <- .fisher_tests(d$membership, member)
+        df <- mbase
+        df$n_module_genes <- fr$sig_genes
+        df$enrichment_ratio <- fr$enrichment_ratio
+        df$odds_ratio <- fr$odds_ratio
+        df$p_value <- fr$pval
+        results[[paste0(key0, "|fisher")]] <- .finish_family(df, d, s)
+        mf_cor[[paste0(key0, "|fisher")]] <- .mf_correlation(member, d$gene_mf)
+    }
+    for (mm in intersect(c("signed_kme_mwu", "unsigned_kme_mwu"), meths)) {
+        v <- if (mm == "signed_kme_mwu") k else abs(k)
+        res <- .mwu_tests(d$membership, v, "greater")
+        df <- mbase
+        df$delta_rank <- res$delta_rank
+        df$p_value <- res$greater
+        results[[paste0(key0, "|", mm)]] <- .finish_family(df, d, s)
+        mf_cor[[paste0(key0, "|", mm)]] <- .mf_correlation(v, d$gene_mf)
+    }
+    for (pm in intersect(c("signed_kme_pr", "unsigned_kme_pr"), meths)) {
+        v <- if (pm == "signed_kme_pr") k else abs(k)
+        mf_cor[[paste0(key0, "|", pm)]] <- .mf_correlation(v, d$gene_mf)
+        pr_families[[paste0(key0, "|", pm)]] <- list(
+            ap = .average_precision(d$membership, v), sizes = d$sizes,
+            n_universe = d$n_universe, base = mbase, network = net)
+    }
+    list(info = list(network = net, module = m, members = sum(member)), results = results, mf_cor = mf_cor,
+         pr_families = pr_families)
 }
