@@ -213,3 +213,34 @@
 .default_settings <- function() {
     stats::setNames(lapply(.options(), `[[`, "default"), .option_keys())
 }
+
+## Markdown reference of all options (OPTIONS.md in the source repository),
+## generated from the registry: gofer:::.options_markdown("OPTIONS.md").
+.options_markdown <- function(path = NULL) {
+    opts <- .options()
+    used <- c(both = "all", scores = "`enrich_scores()`, `enrich_genes()`", modules = "`enrich_modules()`")
+    cell <- function(x) gsub("|", "\\|", x, fixed = TRUE)
+    out <- c("# GOfeR options", "",
+             "Every option can be given as a function argument (`enrich_scores(..., methods = \"mwu,fisher\")`)",
+             "or in a configuration file (`config = \"gofer_config.txt\"`). `write_config()` writes a",
+             "configuration file with every option, its default and its description. Lists are given as",
+             "comma-separated values; `NULL` means not set.", "",
+             "Precedence: built-in defaults < configuration file < function arguments.", "",
+             "\"Used by\" names the functions an option applies to; options marked all apply to",
+             "`enrich_scores()`, `enrich_modules()` and `enrich_genes()`.")
+    for (section in c("basic", "advanced")) {
+        out <- c(out, "", paste0("## ", if (section == "basic") "Basic options" else "Advanced options"), "",
+                 "| Option | Default | Used by | Description |", "| --- | --- | --- | --- |")
+        for (opt in opts) {
+            if (opt$section != section) next
+            help <- opt$help
+            if (!is.null(opt$choices)) help <- paste0(help, ". Choices: ", paste(opt$choices, collapse = ", "))
+            out <- c(out, paste0("| `", opt$key, "` | `", .format_value(opt$default), "` | ", used[[opt$applies]],
+                                 " | ", cell(help), " |"))
+        }
+    }
+    out <- c(out, "")
+    if (is.null(path)) return(out)
+    writeLines(out, path)
+    invisible(path)
+}

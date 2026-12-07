@@ -89,7 +89,7 @@ term_genes(res, "DESeq2_results", "mwu", "up")
 plot_dots(res, file = "dots.png")
 ```
 
-Tables, figures, `settings.txt` and `run_log.txt` are written to `output_dir`, with one subfolder per namespace. The values shown are the defaults, except `cpus`. `write_config()` lists every option.
+Tables, figures, `settings.txt` and `run_log.txt` are written to `output_dir`, with one subfolder per namespace. The values shown are the defaults, except `cpus`. All options: [OPTIONS.md](OPTIONS.md).
 
 ## Input files
 
@@ -113,7 +113,9 @@ write_config("gofer_config.txt")   # every option with its default and descripti
 res <- enrich_scores(scores, annotations, config = "gofer_config.txt")
 ```
 
-A copy of the default configuration file is in `system.file("default_config", package = "gofer")`, and an analysis script template is in `system.file("scripts", package = "gofer")`.
+**[Full list of options](OPTIONS.md)** with defaults and descriptions.
+
+A copy of the default configuration file is in `system.file("default_config", package = "gofer")` ([view on GitHub](inst/default_config/gofer_config.txt)), and an analysis script template is in `system.file("scripts", package = "gofer")` ([view on GitHub](inst/scripts/analysis_template.R)).
 
 ## Documentation
 

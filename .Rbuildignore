@@ -1,3 +1,5 @@
 ^dev$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^OPTIONS\.md$
+^README\.md$
