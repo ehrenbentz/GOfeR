@@ -23,35 +23,73 @@ BiocManager::install("ehrenbentz/GOfeR", dependencies = TRUE, build_vignettes = 
 GOfeR contains C++ code, so a compiler is required: Rtools on Windows, or the Xcode command line tools on macOS (`xcode-select --install`).
 ## Quick start
 
+### Differential expression results
+
 ```r
 library(gofer)
 
-# Differential expression results: a file, a directory of files,
-# a DESeqResults object, a data frame, or a named list of these
-res <- enrich_scores("DESeq2_results/", "GO_annotations.tsv",
-                     methods = "mwu", output_dir = "gofer_results")
+res <- enrich_scores(
+  "DESeq2_results/",                # a file, a directory of files, a DESeqResults object or a data frame
+  "GO_annotations.tsv",             # gene ID <TAB> GO IDs separated by semicolons
+  output_dir      = "gofer_results",
+  methods         = "mwu",              # mwu, fisher, pr; several as "mwu,fisher"
+  test_direction  = "both",             # both (up and down), up, down, enriched
+  threshold       = 0.05,               # fisher: genes with adjusted p-value <= threshold are significant
+  namespace       = "BP,MF,CC",         # GO namespaces tested
+  plots           = "dots,theme_dots",  # dots, theme_dots, dendrogram, graph, theme_graph, ranks; NULL for none
+  plot_namespaces = "BP",               # namespaces with figures
+  reduce_methods  = "ic",               # ic, wang, slim; NULL for none
+  report_fdr      = 0.05,               # FDR cutoff for significant terms
+  min_genes       = 5,                  # smallest GO term tested
+  min_level       = NULL,               # lowest GO level tested; NULL for all
+  cpus            = 4                   # worker processes; NULL for all cores
+)
+```
 
-# Co-expression modules: a kME matrix
-res_modules <- enrich_modules("kME_matrix.tsv", "GO_annotations.tsv",
-                              output_dir = "gofer_modules")
+### Co-expression modules
 
-# Fisher's exact test from module membership alone (gene ID, module)
+```r
+res <- enrich_modules(
+  "kME_matrix.tsv",                 # a kME matrix, or a directory of per-module kME files
+  "GO_annotations.tsv",
+  output_dir      = "gofer_modules",
+  module_methods  = "signed_kme_mwu",   # fisher, signed_kme_mwu, signed_kme_pr, unsigned_kme_mwu, unsigned_kme_pr
+  namespace       = "BP,MF,CC",
+  plots           = "dots,theme_dots",
+  plot_namespaces = "BP",
+  reduce_methods  = "ic",
+  report_fdr      = 0.05,
+  min_genes       = 5,
+  min_level       = NULL,
+  exclude_modules = "grey",             # modules not tested
+  cpus            = 4
+)
+
+# Fisher's exact test from module membership alone (gene ID <TAB> module)
 res_fisher <- enrich_modules(annotations = "GO_annotations.tsv",
                              modules = "module_membership.tsv",
                              module_methods = "fisher")
+```
 
-# A gene list against a background
+### Gene lists
+
+```r
 res_list <- enrich_genes(my_genes, "GO_annotations.tsv",
                          background = all_expressed_genes)
+```
 
+### Results
+
+```r
 res
-results(res, "DESeq2_results", "mwu", "up")
+summary(res)
 significant_terms(res)
+results(res, "DESeq2_results", "mwu", "up")
 term_genes(res, "DESeq2_results", "mwu", "up")
 plot_dots(res, file = "dots.png")
 ```
 
-Tables, figures, `settings.txt` and `run_log.txt` are written to `output_dir`, with one subfolder per namespace.
+Tables, figures, `settings.txt` and `run_log.txt` are written to `output_dir`, with one subfolder per namespace. The values shown are the defaults, except `cpus`. `write_config()` lists every option.
 
 ## Input files
 
